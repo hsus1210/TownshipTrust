@@ -1,20 +1,50 @@
-from fastapi import FastAPI, HTTPException, BackgroundTasks, UploadFile, File, Form
+from pathlib import Path
+
+# Load environment variables from .env file (before other imports that may need them)
+from dotenv import load_dotenv
+env_path = Path(__file__).parent.parent / ".env"
+load_dotenv(env_path)
+
+from fastapi import FastAPI, HTTPException, BackgroundTasks, UploadFile, File, Form, Header, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel
 from typing import Optional, List
 from datetime import date, datetime
-from pathlib import Path
 import json
 import shutil
+import uuid
+import logging
+import os
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 
 from database import get_connection, dict_from_row, init_db
 from file_watcher import start_watcher, stop_watcher, get_watcher
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.FileHandler('township_trust.log'),
+        logging.StreamHandler()
+    ]
+)
+logger = logging.getLogger(__name__)
+
+# Rate limiting
+limiter = Limiter(key_func=get_remote_address)
 
 app = FastAPI(
     title="Township Trust Rating API",
     description="API for tracking municipal transparency and trust ratings",
     version="1.0.0"
 )
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # CORS for React frontend
 app.add_middleware(
@@ -24,6 +54,32 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# API Key Authentication
+API_KEY_NAME = "X-API-Key"
+api_key_header = APIKeyHeader(name=API_KEY_NAME, auto_error=False)
+
+def get_api_key(api_key: Optional[str] = Depends(api_key_header)) -> str:
+    """Validate API key for write operations."""
+    expected_key = os.getenv("API_KEY")
+
+    if not expected_key:
+        logger.warning("API_KEY not configured in environment - authentication disabled")
+        return None  # Allow operation if no key is configured (development mode)
+
+    if not api_key:
+        raise HTTPException(
+            status_code=401,
+            detail="API key required. Provide X-API-Key header."
+        )
+
+    if api_key != expected_key:
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid API key"
+        )
+
+    return api_key
 
 
 # Pydantic models
@@ -246,6 +302,29 @@ def get_motion_votes(motion_id: int):
     return [dict_from_row(r) for r in rows]
 
 
+@app.get("/api/townships/{township_id}/financial-motions")
+def get_financial_motions(township_id: int, limit: int = 50):
+    """Get financial motions for a township (motions with financial amounts or category)."""
+    conn = get_connection()
+    rows = conn.execute("""
+        SELECT m.id, m.description, m.outcome, m.vote_type, m.financial_amount,
+               m.category, mt.meeting_date,
+               mover.name as mover_name,
+               seconder.name as seconder_name
+        FROM motions m
+        JOIN meetings mt ON m.meeting_id = mt.id
+        LEFT JOIN officials mover ON m.mover_id = mover.id
+        LEFT JOIN officials seconder ON m.seconder_id = seconder.id
+        WHERE mt.township_id = ?
+          AND (m.financial_amount IS NOT NULL
+               OR m.category IN ('financial', 'budget', 'contract', 'expenditure'))
+        ORDER BY mt.meeting_date DESC, m.motion_number
+        LIMIT ?
+    """, (township_id, limit)).fetchall()
+    conn.close()
+    return [dict_from_row(r) for r in rows]
+
+
 @app.get("/api/townships/{township_id}/officials")
 def get_officials(township_id: int, active_only: bool = True):
     """Get officials for a township."""
@@ -294,6 +373,69 @@ def get_latest_trust_score(township_id: int):
             "message": "No scores calculated yet"
         }
     return dict_from_row(row)
+
+
+@app.get("/api/townships/{township_id}/score-breakdown")
+def get_score_breakdown(township_id: int):
+    """
+    Get detailed score breakdown with component scores and explanations.
+    Returns the breakdown for the most recent scoring period.
+    """
+    from datetime import date, timedelta
+    import sys
+    from pathlib import Path
+
+    # Import calculator
+    sys.path.insert(0, str(Path(__file__).parent))
+    from scoring.calculator import TrustScoreCalculator
+
+    # Calculate current scores
+    calculator = TrustScoreCalculator(township_id)
+
+    # Use last 90 days as period
+    end_date = date.today()
+    start_date = end_date - timedelta(days=90)
+
+    try:
+        trust_score = calculator.calculate(start_date, end_date)
+
+        return {
+            "township_id": township_id,
+            "period_start": start_date.isoformat(),
+            "period_end": end_date.isoformat(),
+            "overall_score": trust_score.overall_score,
+            "financial": {
+                "score": trust_score.financial.score,
+                "weight": calculator.WEIGHTS["financial"] * 100,
+                "components": trust_score.financial.components,
+                "details": trust_score.financial.details
+            },
+            "meetings": {
+                "score": trust_score.meeting.score,
+                "weight": calculator.WEIGHTS["meeting"] * 100,
+                "components": trust_score.meeting.components,
+                "details": trust_score.meeting.details
+            },
+            "responsiveness": {
+                "score": trust_score.responsiveness.score,
+                "weight": calculator.WEIGHTS["responsiveness"] * 100,
+                "components": trust_score.responsiveness.components,
+                "details": trust_score.responsiveness.details
+            },
+            "constitutional": {
+                "score": trust_score.constitutional.score if trust_score.constitutional else 100,
+                "weight": calculator.WEIGHTS["constitutional"] * 100,
+                "components": trust_score.constitutional.components if trust_score.constitutional else {},
+                "details": trust_score.constitutional.details if trust_score.constitutional else "No constitutional analyses available"
+            }
+        }
+    except Exception as e:
+        logger.error(f"Failed to calculate score breakdown: {e}", exc_info=True)
+        return {
+            "township_id": township_id,
+            "error": "Failed to calculate score breakdown",
+            "overall_score": 0
+        }
 
 
 @app.get("/api/townships/{township_id}/issues")
@@ -481,10 +623,13 @@ def get_ordinance(ordinance_id: int):
 
 
 @app.post("/api/ordinances/{ordinance_id}/analyze")
+@limiter.limit("10/minute")
 def trigger_ordinance_analysis(
+    request: Request,
     ordinance_id: int,
     background_tasks: BackgroundTasks,
-    categories: Optional[str] = None
+    categories: Optional[str] = None,
+    api_key: str = Depends(get_api_key)
 ):
     """
     Trigger constitutional analysis of an ordinance.
@@ -531,25 +676,51 @@ def trigger_ordinance_analysis(
 
 
 @app.post("/api/upload/ordinance")
+@limiter.limit("10/minute")
 async def upload_ordinance(
+    request: Request,
     file: UploadFile = File(...),
     ordinance_number: str = Form(...),
     title: str = Form(...),
     category: Optional[str] = Form(None),
     effective_date: Optional[str] = Form(None),
-    township_id: int = Form(1)
+    township_id: int = Form(1),
+    api_key: str = Depends(get_api_key)
 ):
     """Upload an ordinance PDF for processing."""
     if not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="File must be a PDF")
 
-    # Save the file
+    # Read file content for validation
+    content = await file.read()
+    file_size = len(content)
+
+    # Check file size limit (50MB)
+    MAX_FILE_SIZE = 50 * 1024 * 1024  # 50MB in bytes
+    if file_size > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail=f"File too large. Maximum size is 50MB, received {file_size / (1024*1024):.1f}MB"
+        )
+
+    # Validate PDF magic bytes (PDF files start with "%PDF-")
+    if not content.startswith(b'%PDF-'):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid PDF file. File content does not match PDF format."
+        )
+
+    # Save the file with UUID to prevent path traversal
     pdf_dir = Path(__file__).parent.parent / "data" / "pdfs"
     pdf_dir.mkdir(parents=True, exist_ok=True)
-    file_path = pdf_dir / file.filename
+
+    # Generate safe filename: UUID + .pdf extension
+    safe_filename = f"{uuid.uuid4()}.pdf"
+    file_path = pdf_dir / safe_filename
+    original_filename = file.filename
 
     with open(file_path, "wb") as f:
-        shutil.copyfileobj(file.file, f)
+        f.write(content)
 
     # Create ordinance record
     conn = get_connection()
@@ -566,13 +737,14 @@ async def upload_ordinance(
             title,
             category,
             effective_date,
-            file.filename
+            safe_filename
         ))
         ordinance_id = cursor.lastrowid
         conn.commit()
     except Exception as e:
         conn.close()
-        raise HTTPException(status_code=400, detail=f"Failed to create ordinance: {e}")
+        logger.error(f"Failed to create ordinance: {e}", exc_info=True)
+        raise HTTPException(status_code=400, detail="Failed to create ordinance. Please check the input and try again.")
 
     conn.close()
 
@@ -624,13 +796,15 @@ def get_ordinance_constitutional_analysis(ordinance_id: int):
         if analysis_dict.get("potential_issues"):
             try:
                 analysis_dict["potential_issues"] = json.loads(analysis_dict["potential_issues"])
-            except:
+            except (json.JSONDecodeError, TypeError) as e:
+                logger.warning(f"Failed to parse potential_issues JSON: {e}")
                 analysis_dict["potential_issues"] = []
 
         if analysis_dict.get("recommendations"):
             try:
                 analysis_dict["recommendations"] = json.loads(analysis_dict["recommendations"])
-            except:
+            except (json.JSONDecodeError, TypeError) as e:
+                logger.warning(f"Failed to parse recommendations JSON: {e}")
                 analysis_dict["recommendations"] = []
 
         result.append(analysis_dict)
@@ -654,6 +828,7 @@ def get_constitutional_summary(township_id: int):
         summary["disclaimer"] = "This analysis is for informational purposes only and does not constitute legal advice."
         return summary
     except Exception as e:
+        logger.error(f"Failed to get constitutional summary: {e}", exc_info=True)
         # Return default scores if no data
         return {
             "overall_score": 100,
@@ -681,6 +856,7 @@ def get_high_risk_items(township_id: int, risk_level: str = "moderate"):
             "disclaimer": "This analysis is for informational purposes only and does not constitute legal advice."
         }
     except Exception as e:
+        logger.error(f"Failed to get constitutional analyses: {e}", exc_info=True)
         return {
             "items": [],
             "count": 0,
@@ -695,11 +871,14 @@ def get_high_risk_items(township_id: int, risk_level: str = "moderate"):
 # ============================================
 
 @app.post("/api/townships/{township_id}/scrape")
+@limiter.limit("5/minute")
 def trigger_scrape(
+    request: Request,
     township_id: int,
     background_tasks: BackgroundTasks,
     job_type: str = "all",
-    year: Optional[int] = None
+    year: Optional[int] = None,
+    api_key: str = Depends(get_api_key)
 ):
     """
     Trigger web scraping for township documents.
@@ -779,9 +958,19 @@ def get_status():
 # Initialize database, file watcher, and scheduler on startup
 @app.on_event("startup")
 async def startup_event():
+    import os
+
     init_db()
     start_watcher()
     print("[API] File watcher started - drop PDFs in data/pdfs/ folder")
+
+    # Check for API key
+    if not os.getenv("ANTHROPIC_API_KEY"):
+        print("[API] WARNING: ANTHROPIC_API_KEY not set!")
+        print("[API]          Constitutional analysis features will not work.")
+        print("[API]          Copy .env.example to .env and add your key.")
+    else:
+        print("[API] Anthropic API key configured")
 
     # Configure and start the scraping scheduler
     try:
@@ -792,7 +981,8 @@ async def startup_event():
     except ImportError:
         print("[API] Scraping module not available - scheduler disabled")
     except Exception as e:
-        print(f"[API] Scheduler startup error: {e}")
+        logger.error(f"Scheduler startup error: {e}", exc_info=True)
+        print(f"[API] Scheduler startup error (check logs for details)")
 
 
 @app.on_event("shutdown")
@@ -805,10 +995,12 @@ async def shutdown_event():
         from scraping.scheduler import stop_scheduler
         stop_scheduler()
         print("[API] Scraping scheduler stopped")
-    except:
+    except Exception as e:
+        logger.error(f"Error stopping scheduler: {e}")
         pass
 
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    # Bind to localhost only for security - use reverse proxy for external access
+    uvicorn.run(app, host="127.0.0.1", port=8000)

@@ -5,7 +5,7 @@ import {
 } from 'recharts'
 import Card from '../components/Card'
 import TrustGauge from '../components/TrustGauge'
-import { useDashboard, useIssues } from '../hooks/useApi'
+import { useDashboard, useIssues, useScoreBreakdown } from '../hooks/useApi'
 
 function IssueFunnel({ data }) {
   const funnelData = [
@@ -91,6 +91,7 @@ function IssuesList({ issues }) {
 export default function Engagement() {
   const { data: dashboard, loading } = useDashboard()
   const { data: issues } = useIssues()
+  const { data: scoreData } = useScoreBreakdown()
 
   if (loading) {
     return (
@@ -108,12 +109,12 @@ export default function Engagement() {
 
   const resolutionRate = stats.total > 0 ? Math.round((stats.resolved / stats.total) * 100) : 0
 
-  // Score components
-  const scoreBreakdown = {
-    resolution_rate: 80,
-    resolution_time: 75,
-    comment_engagement: 70,
-    followup_completion: 85,
+  // Get score breakdown from API or use defaults
+  const scoreBreakdown = scoreData?.responsiveness?.components || {
+    resolution_rate: 50,
+    resolution_time: 50,
+    comment_engagement: 50,
+    followup_completion: 50,
   }
 
   // Response time distribution

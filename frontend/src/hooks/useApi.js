@@ -40,6 +40,10 @@ export function useTrustScores(townshipId = 1, periodType = 'monthly') {
   return useApi(`/townships/${townshipId}/trust-scores?period_type=${periodType}`)
 }
 
+export function useScoreBreakdown(townshipId = 1) {
+  return useApi(`/townships/${townshipId}/score-breakdown`)
+}
+
 export function useMeetings(townshipId = 1, limit = 50) {
   return useApi(`/townships/${townshipId}/meetings?limit=${limit}`)
 }
@@ -58,6 +62,10 @@ export function useComparison() {
 
 export function useBudget(townshipId = 1, fiscalYear = 2025) {
   return useApi(`/townships/${townshipId}/budget/${fiscalYear}`)
+}
+
+export function useFinancialMotions(townshipId = 1, limit = 50) {
+  return useApi(`/townships/${townshipId}/financial-motions?limit=${limit}`)
 }
 
 export function useIssues(townshipId = 1) {

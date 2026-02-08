@@ -35,8 +35,8 @@ class DocumentDownloader:
         self.download_dir.mkdir(parents=True, exist_ok=True)
 
     def calculate_hash(self, content: bytes) -> str:
-        """Calculate MD5 hash of content."""
-        return hashlib.md5(content).hexdigest()
+        """Calculate SHA-256 hash of content."""
+        return hashlib.sha256(content).hexdigest()
 
     def is_duplicate(self, file_hash: str) -> bool:
         """Check if we've already downloaded this file."""

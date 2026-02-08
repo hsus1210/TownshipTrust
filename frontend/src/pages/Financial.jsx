@@ -5,7 +5,7 @@ import {
 } from 'recharts'
 import Card from '../components/Card'
 import TrustGauge from '../components/TrustGauge'
-import { useDashboard, useMeetings, useBudget } from '../hooks/useApi'
+import { useDashboard, useBudget, useFinancialMotions, useScoreBreakdown } from '../hooks/useApi'
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
 
@@ -30,8 +30,9 @@ function ScoreDetail({ label, score, description }) {
 
 export default function Financial() {
   const { data: dashboard, loading } = useDashboard()
-  const { data: meetings } = useMeetings()
+  const { data: financialMotions } = useFinancialMotions()
   const { data: budget } = useBudget()
+  const { data: scoreData } = useScoreBreakdown()
 
   if (loading) {
     return (
@@ -40,10 +41,6 @@ export default function Financial() {
       </div>
     )
   }
-
-  // Extract financial motions from meetings data
-  const financialMotions = []
-  // This would come from meetings with motions - for now showing placeholder
 
   // Sample budget data for visualization
   const budgetByFund = budget?.reduce((acc, item) => {
@@ -57,12 +54,12 @@ export default function Financial() {
     value
   }))
 
-  // Score breakdown - would come from actual score calculation
-  const scoreBreakdown = {
-    budget_clarity: 75,
-    vote_recording: 85,
-    contract_disclosure: 80,
-    variance_explanation: 70,
+  // Get score breakdown from API or use defaults
+  const scoreBreakdown = scoreData?.financial?.components || {
+    budget_clarity: 50,
+    vote_recording: 50,
+    contract_disclosure: 50,
+    variance_explanation: 50,
   }
 
   return (
@@ -150,12 +147,17 @@ export default function Financial() {
 
         <Card title="Recent Financial Votes">
           <div className="space-y-3">
-            {financialMotions.length > 0 ? (
+            {financialMotions && financialMotions.length > 0 ? (
               financialMotions.slice(0, 5).map((motion, i) => (
-                <div key={i} className="p-3 bg-slate-50 rounded-lg">
+                <div key={motion.id || i} className="p-3 bg-slate-50 rounded-lg">
                   <p className="font-medium text-slate-800">{motion.description}</p>
+                  {motion.financial_amount && (
+                    <p className="text-sm text-green-600 font-medium">
+                      ${motion.financial_amount.toLocaleString()}
+                    </p>
+                  )}
                   <div className="flex items-center justify-between mt-2 text-sm">
-                    <span className="text-slate-500">{motion.date}</span>
+                    <span className="text-slate-500">{motion.meeting_date}</span>
                     <span className={`px-2 py-1 rounded text-xs ${
                       motion.vote_type === 'roll_call'
                         ? 'bg-green-100 text-green-700'

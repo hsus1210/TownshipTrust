@@ -21,8 +21,8 @@ _processing_lock = threading.Lock()
 
 
 def get_file_hash(filepath: Path) -> str:
-    """Calculate MD5 hash of a file."""
-    hasher = hashlib.md5()
+    """Calculate SHA-256 hash of a file."""
+    hasher = hashlib.sha256()
     with open(filepath, 'rb') as f:
         for chunk in iter(lambda: f.read(8192), b''):
             hasher.update(chunk)

@@ -6,7 +6,7 @@ import {
 } from 'recharts'
 import Card from '../components/Card'
 import TrustGauge from '../components/TrustGauge'
-import { useDashboard, useMeetings, useOfficials } from '../hooks/useApi'
+import { useDashboard, useMeetings, useOfficials, useScoreBreakdown } from '../hooks/useApi'
 
 function AttendanceHeatmap({ officials, meetings }) {
   // Simplified heatmap - would show attendance patterns
@@ -91,6 +91,7 @@ export default function Meetings() {
   const { data: dashboard, loading } = useDashboard()
   const { data: meetings } = useMeetings()
   const { data: officials } = useOfficials()
+  const { data: scoreData } = useScoreBreakdown()
 
   if (loading) {
     return (
@@ -100,12 +101,12 @@ export default function Meetings() {
     )
   }
 
-  // Score breakdown
-  const scoreBreakdown = {
-    agenda_notice: 85,
-    completeness: 78,
-    vote_recording: 82,
-    public_comment: 90,
+  // Get score breakdown from API or use defaults
+  const scoreBreakdown = scoreData?.meetings?.components || {
+    agenda_notice: 50,
+    completeness: 50,
+    vote_recording: 50,
+    public_comment: 50,
   }
 
   // Motion categories for chart

@@ -267,7 +267,12 @@ def main():
     cursor = conn.cursor()
 
     print("\n=== Database Summary ===")
-    for table in ['townships', 'meetings', 'officials', 'motions', 'votes', 'public_comments']:
+    # Hardcoded table names (safe from SQL injection)
+    tables = ['townships', 'meetings', 'officials', 'motions', 'votes', 'public_comments']
+    for table in tables:
+        # Table names cannot be parameterized, but we validate against whitelist
+        if table not in tables:
+            continue
         cursor.execute(f"SELECT COUNT(*) FROM {table}")
         count = cursor.fetchone()[0]
         print(f"{table}: {count} records")
