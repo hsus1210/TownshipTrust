@@ -19,7 +19,7 @@ function Sidebar() {
     <aside className="w-64 bg-slate-800 text-white min-h-screen p-4 relative flex flex-col">
       <div className="mb-8">
         <h1 className="text-xl font-bold">Township Trust</h1>
-        <p className="text-slate-400 text-sm">Transparency Dashboard</p>
+        <p className="text-slate-400 text-sm">Board Meeting Records</p>
       </div>
       <nav className="space-y-2 flex-1">
         {navItems.map(({ path, label, icon: Icon }) => (

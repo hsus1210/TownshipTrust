@@ -519,10 +519,10 @@ def get_dashboard_summary(township_id: int):
 
     return {
         "township_name": township["name"],
-        "overall_score": score["overall_score"] if score else 0,
-        "financial_score": score["financial_score"] if score else 0,
-        "meeting_score": score["meeting_score"] if score else 0,
-        "responsiveness_score": score["responsiveness_score"] if score else 0,
+        "overall_score": score["overall_score"] if score else None,
+        "financial_score": score["financial_score"] if score else None,
+        "meeting_score": score["meeting_score"] if score else None,
+        "responsiveness_score": score["responsiveness_score"] if score else None,
         "constitutional_score": score["constitutional_score"] if score and score["constitutional_score"] else None,
         "total_meetings": meeting_count,
         "total_motions": motion_count,

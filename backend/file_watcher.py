@@ -1,57 +1,17 @@
 """Watch for new PDF files and automatically process them."""
 
 import time
-import hashlib
 import threading
 from pathlib import Path
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 
-from database import get_connection, init_db
-from extraction.pdf_extractor import extract_meeting
-from extraction.data_loader import (
-    get_or_create_township, load_meeting, load_attendance,
-    load_motions, load_public_comments
-)
-from scoring.calculator import calculate_all_scores
+from database import init_db
+from extraction.data_loader import get_file_hash, is_duplicate, process_pdf
 
 # Track recently processed files to avoid duplicates
 _recently_processed = set()
 _processing_lock = threading.Lock()
-
-
-def get_file_hash(filepath: Path) -> str:
-    """Calculate SHA-256 hash of a file."""
-    hasher = hashlib.sha256()
-    with open(filepath, 'rb') as f:
-        for chunk in iter(lambda: f.read(8192), b''):
-            hasher.update(chunk)
-    return hasher.hexdigest()
-
-
-def is_duplicate(file_hash: str) -> bool:
-    """Check if file has already been processed."""
-    conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT id FROM processed_files WHERE file_hash = ?", (file_hash,))
-    row = cursor.fetchone()
-    conn.close()
-    return row is not None
-
-
-def record_processed_file(filename: str, file_hash: str, file_size: int, meeting_id: int = None):
-    """Record a processed file."""
-    conn = get_connection()
-    cursor = conn.cursor()
-    try:
-        cursor.execute("""
-            INSERT OR IGNORE INTO processed_files (filename, file_hash, file_size, meeting_id)
-            VALUES (?, ?, ?, ?)
-        """, (filename, file_hash, file_size, meeting_id))
-        conn.commit()
-    except Exception:
-        pass
-    conn.close()
 
 
 def process_new_pdf(pdf_path: Path) -> dict:
@@ -74,7 +34,6 @@ def process_new_pdf(pdf_path: Path) -> dict:
 
         try:
             file_hash = get_file_hash(pdf_path)
-            file_size = pdf_path.stat().st_size
         except Exception as e:
             return {"status": "error", "reason": str(e)}
 
@@ -85,44 +44,11 @@ def process_new_pdf(pdf_path: Path) -> dict:
 
         print(f"[FileWatcher] Processing new PDF: {pdf_path.name}")
 
-        try:
-            meeting_data = extract_meeting(str(pdf_path))
-
-            if not meeting_data.meeting_date:
-                print(f"[FileWatcher] Could not extract date from {pdf_path.name}")
-                return {"status": "failed", "reason": "no date extracted"}
-
-            conn = get_connection()
-            township_id = get_or_create_township(conn)
-
-            meeting_id = load_meeting(conn, township_id, meeting_data)
-            load_attendance(conn, township_id, meeting_id, meeting_data.attendance)
-            load_motions(conn, township_id, meeting_id, meeting_data.motions)
-            load_public_comments(conn, meeting_id, meeting_data.public_comments)
-
-            conn.close()
-
-            # Record the file
-            record_processed_file(pdf_path.name, file_hash, file_size, meeting_id)
+        result = process_pdf(pdf_path)
+        if result["status"] != "failed":
             _recently_processed.add(str(pdf_path))
-
-            # Recalculate scores
-            print(f"[FileWatcher] Recalculating scores...")
-            calculate_all_scores()
-
-            print(f"[FileWatcher] Successfully processed: {pdf_path.name}")
-            print(f"[FileWatcher]   Meeting date: {meeting_data.meeting_date}")
-            print(f"[FileWatcher]   Motions: {len(meeting_data.motions)}")
-
-            return {
-                "status": "success",
-                "meeting_date": str(meeting_data.meeting_date),
-                "motions": len(meeting_data.motions)
-            }
-
-        except Exception as e:
-            print(f"[FileWatcher] Error processing {pdf_path.name}: {e}")
-            return {"status": "error", "reason": str(e)}
+        print(f"[FileWatcher] {pdf_path.name}: {result['status']} {result.get('reason', '')}".rstrip())
+        return result
 
 
 class PDFHandler(FileSystemEventHandler):
@@ -163,21 +89,6 @@ class PDFWatcher:
             return
 
         self.watch_dir.mkdir(parents=True, exist_ok=True)
-
-        # Ensure processed_files table exists
-        conn = get_connection()
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS processed_files (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                filename TEXT NOT NULL,
-                file_hash TEXT NOT NULL UNIQUE,
-                file_size INTEGER,
-                meeting_id INTEGER,
-                processed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )
-        """)
-        conn.commit()
-        conn.close()
 
         self.observer = Observer()
         self.observer.schedule(PDFHandler(), str(self.watch_dir), recursive=False)

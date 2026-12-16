@@ -1,126 +1,94 @@
-# Township Trust Rating Tool
+# Township Trust Tool
 
-A web dashboard to track Flushing Township's transparency and compare it to peer townships using a trust rating system based on municipal transparency standards.
+A local web app that turns Flushing Township (Genesee County, Michigan) board meeting minutes into a database of motions, votes and dollar amounts.
 
-## Features
+It reads the PDF minutes the township publishes. It is not affiliated with the township, and the published minutes are always the authority.
 
-- **Trust Score Dashboard**: Overall transparency score with breakdowns by dimension
-- **Financial Transparency**: Budget clarity, vote recording, contract disclosure
-- **Meeting Transparency**: Agenda notice, minutes completeness, vote recording
-- **Citizen Engagement**: Issue resolution tracking, response times
-- **Peer Comparison**: Compare against other Genesee County townships and state benchmarks
+## What works
 
-## Tech Stack
+- **Minutes parser:** reads each motion's mover, seconder, wording, outcome, dollar amount and roll-call votes, plus attendance and public comment periods. It flags anything that doesn't add up, such as an outcome that contradicts the vote.
+- **Meetings page:** the meetings on file and the PDF each came from.
+- **Financial page:** recent motions about money, with the amount and whether they passed.
 
-- **Backend**: Python FastAPI + SQLite
-- **Frontend**: React + Vite + TailwindCSS + Recharts
-- **PDF Extraction**: pdfplumber
+## What doesn't work yet
 
-## Quick Start
+- **Trust score:** removed from the app. It was built largely on default values rather than evidence. The old code is still in `backend/scoring/`, but nothing runs it.
+- **Budgets:** the budget importer does not work, so the budget chart is empty.
+- **Township website scraper:** does not start, and the addresses it uses are out of date. Add PDFs by hand for now.
+- **Constitutional analysis, peer comparison and citizen issues:** there is no data behind these. Their pages are hidden.
+- **Ordinances:** the page is there, but no ordinances have been loaded.
 
-### Option 1: Use the startup script
+## Current data
+
+| | Meetings | Motions | Roll-call votes by member |
+|---|---|---|---|
+| 2025 (January to October) | 10 | 105 | 469 |
+| 2023 (October only) | 1 | 10 | 49 |
+
+The October 2025 entry comes from draft minutes. These motions and votes match a separate transcription in `backend/tests/fixtures/`. That transcription was made by an AI agent and has not been fully checked by a person.
+
+If a motion's wording gives several dollar amounts and no total, no amount is stored.
+
+## Setup
+
+You need Python 3 (tested with 3.12) and Node.js.
 
 ```bash
-cd township-trust-tool
+python3 -m venv .venv
+source .venv/bin/activate
 ./start.sh
 ```
 
-### Option 2: Manual startup
+This installs the dependencies, builds the database from `data/pdfs/` if there isn't one, and starts both servers:
 
-**Backend:**
+- App: http://localhost:5173
+- API documentation: http://localhost:8000/docs
+
+To require a key for uploads and other write requests, copy `.env.example` to `.env` and set `API_KEY`.
+
+## Adding minutes
+
+With the virtual environment active:
+
+```bash
+python3 add_pdf.py path/to/251118m.pdf
+```
+
+You can also drop the PDF into `data/pdfs/` while the app is running. Either way:
+
+- Loading a meeting again replaces it, so nothing is counted twice.
+- Approved minutes replace a draft, but a draft never replaces approved minutes.
+- Agendas and packets are skipped, because packets contain the previous meeting's minutes.
+
+Check any line marked `CHECK:` in the output against the PDF.
+
+To rebuild everything, delete `data/township_trust.db`, then run:
+
 ```bash
 cd backend
-pip3 install -r requirements.txt
-python3 -m uvicorn main:app --reload --port 8000
+python3 extraction/data_loader.py
 ```
 
-**Frontend:**
+## Tests
+
 ```bash
-cd frontend
-npm install
-npm run dev
+cd backend
+python3 -m unittest discover tests
 ```
 
-## Project Structure
+## Project layout
 
 ```
-township-trust-tool/
-├── backend/
-│   ├── main.py              # FastAPI application
-│   ├── requirements.txt     # Python dependencies
-│   ├── database/
-│   │   ├── __init__.py      # Database connection
-│   │   └── schema.sql       # SQLite schema
-│   ├── extraction/
-│   │   ├── pdf_extractor.py # PDF parsing
-│   │   └── data_loader.py   # Load PDFs to DB
-│   └── scoring/
-│       └── calculator.py    # Trust score engine
-├── frontend/
-│   ├── package.json
-│   ├── src/
-│   │   ├── App.jsx
-│   │   ├── pages/           # Dashboard pages
-│   │   ├── components/      # UI components
-│   │   └── hooks/           # API hooks
-│   └── ...
-├── data/
-│   ├── pdfs/                # Source PDF files
-│   └── township_trust.db    # SQLite database
-└── start.sh                 # Startup script
+backend/
+  main.py          API (FastAPI)
+  extraction/      minutes parser and database loader
+  database/        SQLite schema and connection
+  file_watcher.py  loads PDFs dropped into data/pdfs/
+  tests/           parser and loader tests
+  scoring/, scraping/, constitutional/   not in use, see above
+frontend/          React, Vite and Tailwind
+data/pdfs/         source PDFs
 ```
-
-## Trust Scoring Dimensions
-
-### Financial Transparency (30% weight)
-- Budget clarity (GL codes, itemization)
-- Roll call votes on financial items
-- Contract disclosure
-- Variance explanations
-
-### Meeting Transparency (40% weight)
-- Agenda advance notice (7+ days ideal)
-- Minutes completeness
-- Full vote recording
-- Public comment periods
-
-### Responsiveness (30% weight)
-- Issue resolution rate
-- Average resolution time
-- Public comment engagement
-- Follow-up completion
-
-## API Endpoints
-
-| Endpoint | Description |
-|----------|-------------|
-| `GET /api/townships` | List all townships |
-| `GET /api/townships/{id}/dashboard` | Dashboard summary |
-| `GET /api/townships/{id}/meetings` | Meeting records |
-| `GET /api/townships/{id}/trust-scores` | Historical scores |
-| `GET /api/comparison` | Peer comparison |
-
-Full API documentation available at `http://localhost:8000/docs`
-
-## Adding New Meeting Minutes
-
-1. Add PDF files to `data/pdfs/`
-2. Run the data loader:
-   ```bash
-   cd backend
-   python3 extraction/data_loader.py
-   ```
-3. Recalculate scores:
-   ```bash
-   python3 scoring/calculator.py
-   ```
-
-## Current Data
-
-- 10 meeting minutes processed (Jan-Oct 2025)
-- 95 motions recorded with 608 individual votes
-- 22 public comment periods tracked
-- Trust scores calculated monthly and quarterly
 
 ## License
 

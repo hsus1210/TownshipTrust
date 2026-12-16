@@ -1,7 +1,6 @@
 import { Calendar } from 'lucide-react'
 import Card from '../components/Card'
-import TrustGauge from '../components/TrustGauge'
-import { useDashboard, useMeetings } from '../hooks/useApi'
+import { useMeetings } from '../hooks/useApi'
 
 function MeetingsList({ meetings }) {
   if (!meetings || meetings.length === 0) {
@@ -49,8 +48,7 @@ function MeetingsList({ meetings }) {
 }
 
 export default function Meetings() {
-  const { data: dashboard, loading } = useDashboard()
-  const { data: meetings } = useMeetings()
+  const { data: meetings, loading } = useMeetings()
 
   if (loading) {
     return (
@@ -60,32 +58,18 @@ export default function Meetings() {
     )
   }
 
-  if (!dashboard) {
+  if (!meetings) {
     return <p className="text-center text-slate-500 py-16">Could not load township data.</p>
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-slate-800">Meeting Transparency</h2>
+        <h2 className="text-2xl font-bold text-slate-800">Meetings</h2>
         <p className="text-slate-500 mt-1">
           Meeting records and their source documents
         </p>
       </div>
-
-      {/* Main Score */}
-      <Card title="Meeting Score">
-        <div className="flex flex-col items-center py-4">
-          <TrustGauge
-            score={dashboard?.meeting_score || 0}
-            label="Meeting Transparency"
-            size="large"
-          />
-          <p className="text-sm text-slate-500 mt-4 text-center">
-            Weight: 35% of overall trust score
-          </p>
-        </div>
-      </Card>
 
       {/* Meeting List */}
       <Card title="Meeting Records">

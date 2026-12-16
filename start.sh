@@ -12,14 +12,16 @@ echo "Project directory: $PROJECT_DIR"
 # Check if backend dependencies are installed
 echo ""
 echo "Checking backend dependencies..."
-pip3 install -q fastapi uvicorn pdfplumber 2>/dev/null
+if ! pip3 install -q -r "$BACKEND_DIR/requirements.txt"; then
+    echo "Could not install the backend dependencies. See README.md for how to use a virtual environment."
+    exit 1
+fi
 
 # Initialize database and process PDFs if needed
 if [ ! -f "$PROJECT_DIR/data/township_trust.db" ]; then
     echo "Initializing database and processing PDFs..."
     cd "$BACKEND_DIR"
     python3 extraction/data_loader.py
-    python3 scoring/calculator.py
 fi
 
 # Start backend

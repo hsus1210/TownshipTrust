@@ -36,14 +36,6 @@ export function useDashboard(townshipId = 1) {
   return useApi(`/townships/${townshipId}/dashboard`)
 }
 
-export function useTrustScores(townshipId = 1, periodType = 'monthly') {
-  return useApi(`/townships/${townshipId}/trust-scores?period_type=${periodType}`)
-}
-
-export function useScoreBreakdown(townshipId = 1) {
-  return useApi(`/townships/${townshipId}/score-breakdown`)
-}
-
 export function useMeetings(townshipId = 1, limit = 50) {
   return useApi(`/townships/${townshipId}/meetings?limit=${limit}`)
 }

@@ -1,8 +1,6 @@
-import { Calendar, FileText, Users, CheckCircle } from 'lucide-react'
+import { Calendar, FileText } from 'lucide-react'
 import Card from '../components/Card'
-import TrustGauge from '../components/TrustGauge'
-import ScoreTrend from '../components/ScoreTrend'
-import { useDashboard, useTrustScores } from '../hooks/useApi'
+import { useDashboard } from '../hooks/useApi'
 
 function StatCard({ icon: Icon, label, value, subtext }) {
   return (
@@ -23,7 +21,6 @@ function StatCard({ icon: Icon, label, value, subtext }) {
 
 export default function Overview() {
   const { data: dashboard, loading: dashLoading } = useDashboard()
-  const { data: scores, loading: scoresLoading } = useTrustScores()
 
   if (dashLoading) {
     return (
@@ -43,64 +40,28 @@ export default function Overview() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-slate-800">
-          {stats.township_name || 'Township'} Trust Dashboard
+          {stats.township_name || 'Township'}
         </h2>
         <p className="text-slate-500 mt-1">
-          Transparency and accountability metrics
+          Board meetings, motions and votes, taken from the published minutes
         </p>
       </div>
 
-      {/* Trust Score Gauges */}
-      <Card title="Trust Scores">
-        <div className="grid grid-cols-4 gap-8">
-          <TrustGauge score={stats.overall_score} label="Overall Trust" size="large" />
-          <TrustGauge score={stats.financial_score} label="Financial (25%)" size="medium" />
-          <TrustGauge score={stats.meeting_score} label="Meetings (35%)" size="medium" />
-          <TrustGauge score={stats.responsiveness_score} label="Responsiveness (25%)" size="medium" />
-        </div>
-      </Card>
-
       {/* Quick Stats */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-4">
         <StatCard
           icon={Calendar}
           label="Meetings Tracked"
           value={stats.total_meetings}
-          subtext="2025 meetings"
+          subtext="Meetings with minutes loaded"
         />
         <StatCard
           icon={FileText}
           label="Motions Recorded"
           value={stats.total_motions}
-          subtext="With vote records"
-        />
-        <StatCard
-          icon={Users}
-          label="Citizen Issues"
-          value={stats.total_issues}
-          subtext="Tracked concerns"
-        />
-        <StatCard
-          icon={CheckCircle}
-          label="Issues Resolved"
-          value={stats.issues_resolved}
-          subtext={stats.total_issues > 0
-            ? `${Math.round((stats.issues_resolved / stats.total_issues) * 100)}% resolution rate`
-            : 'N/A'
-          }
+          subtext="From those minutes"
         />
       </div>
-
-      {/* Score Trend */}
-      <Card title="Trust Score Trend">
-        {scoresLoading ? (
-          <div className="h-64 flex items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
-          </div>
-        ) : (
-          <ScoreTrend data={scores || []} />
-        )}
-      </Card>
 
       {/* Recent Meetings */}
       <Card title="Recent Meetings">

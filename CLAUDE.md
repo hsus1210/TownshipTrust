@@ -24,9 +24,8 @@ python3 add_pdf.py <path_to_pdf>
 python3 add_pdf.py file1.pdf file2.pdf      # multiple files
 python3 add_pdf.py /path/to/folder/*.pdf    # glob expansion
 
-# Manually process PDFs and recalculate scores (two steps, order matters)
+# Load or reload all minutes in data/pdfs (replaces each meeting, never duplicates)
 cd backend && python3 extraction/data_loader.py
-cd backend && python3 scoring/calculator.py
 
 # Initialize/reset database (idempotent — safe to re-run)
 cd backend && python3 -c "from database import init_db; init_db()"
@@ -35,6 +34,9 @@ cd backend && python3 -c "from database import init_db; init_db()"
 ## Testing
 
 ```bash
+# Parser and loader tests (no extra packages needed)
+cd backend && python3 -m unittest discover tests
+
 # Security test suite (requires backend running with API_KEY set)
 ./test_security.sh
 ```
@@ -50,12 +52,12 @@ Create `.env` in the **project root** (not backend/):
 - `backend/` — FastAPI app (`main.py` is the entry point)
   - `database/` — SQLite connection + schema + migrations (migrations run in `__init__.py`)
   - `extraction/` — PDF parsing (pdfplumber) and DB loading
-  - `scoring/` — Trust score calculation engine
-  - `constitutional/` — Constitutional rights analysis using Claude API
-  - `scraping/` — Township website scraping + scheduled jobs
+  - `scoring/` — Old trust score engine. Nothing runs it: most of its inputs are defaults, not data
+  - `constitutional/` — Constitutional analysis using Claude API. Never worked: fails on import
+  - `scraping/` — Township website scraping. Never worked: fails on import, and its URLs return 404
   - `file_watcher.py` — Watches `data/pdfs/` for new files
 - `frontend/` — React 18 + Vite + TailwindCSS + Recharts
-  - Pages: Overview, Financial, Meetings, Engagement, Comparison, Constitutional, Ordinances
+  - Pages: Overview, Financial, Meetings, Ordinances. Engagement, Comparison and Constitutional are hidden (no data)
 - `data/pdfs/` — Source PDF files (meeting minutes, budgets)
 - `data/township_trust.db` — SQLite database (auto-created, gitignored)
 
@@ -63,10 +65,13 @@ Create `.env` in the **project root** (not backend/):
 
 - **Vite proxy**: Frontend fetches `/api/*` — Vite proxies this to `localhost:8000`. No full URLs needed in frontend code
 - **Township ID = 1**: Flushing Township is auto-seeded as id=1. All frontend hooks default to `townshipId=1`
-- **Score weights**: Financial 25%, Meeting 35%, Responsiveness 25%, Constitutional 15% (4 dimensions, not 3)
-- **PDF dedup**: File watcher uses SHA-256 hashing (`processed_files` table). Re-dropping the same PDF is a no-op
+- **Loading minutes**: every path goes through `process_pdf()` in `data_loader.py`, which replaces a meeting's rows in one transaction. Approved minutes beat drafts
+- **Packets are not minutes**: agenda packets contain the previous meeting's minutes, so the parser refuses any PDF not titled Board Meeting Minutes
+- **Parser warnings**: `CHECK:` lines mean something in the minutes doesn't add up. Read the PDF before trusting that motion
+- **Never show made-up values**: if data is missing, say so. Don't fall back to sample numbers or default scores
+- **PDF dedup**: `add_pdf.py` and the file watcher skip files whose SHA-256 is in `processed_files`
 - **Constitutional analysis is async**: POST `/api/ordinances/{id}/analyze` runs in a BackgroundTask, not synchronous
-- **Startup lifecycle**: `init_db()` → schema (idempotent `CREATE IF NOT EXISTS`) → seeds Flushing Township → runs migrations → starts file watcher → starts scraping scheduler (daily at 6 AM)
+- **Startup lifecycle**: `init_db()` → schema (idempotent `CREATE IF NOT EXISTS`) → seeds Flushing Township → runs migrations → starts file watcher (the scraping scheduler fails to import and is skipped)
 - **Foreign keys enforced**: `PRAGMA foreign_keys = ON` on every connection
 - **Upload security**: PDF uploads validated by magic bytes + 50MB limit, saved with UUID filenames
 - **Rate limiting**: slowapi on write/analysis endpoints (e.g., 10/min on analysis, 5/min on scrape)

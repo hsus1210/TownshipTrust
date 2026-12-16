@@ -39,10 +39,9 @@ ANTHROPIC_API_KEY=sk-ant-your-key-here
 ### 3. Initialize Database
 
 ```bash
-# Process meeting minutes and calculate initial scores
+# Process meeting minutes
 cd backend
 python3 extraction/data_loader.py
-python3 scoring/calculator.py
 ```
 
 ### 4. Start the Application
@@ -109,7 +108,6 @@ cp meeting-minutes.pdf data/pdfs/
 # 1. Detect new file
 # 2. Extract meeting data
 # 3. Update database
-# 4. Recalculate scores
 ```
 
 ---

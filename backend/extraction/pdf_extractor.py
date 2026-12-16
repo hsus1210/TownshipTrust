@@ -15,6 +15,10 @@ class Vote:
     vote: str  # 'yes', 'no', 'abstain', 'absent'
 
 
+class NotMinutesError(ValueError):
+    """The PDF is not a set of Board meeting minutes (agenda, packet, budget, ...)."""
+
+
 @dataclass
 class Motion:
     """A motion/resolution from a meeting."""
@@ -22,7 +26,7 @@ class Motion:
     description: str
     mover: Optional[str] = None
     seconder: Optional[str] = None
-    outcome: str = "passed"  # 'passed', 'failed', 'tabled', 'withdrawn'
+    outcome: str = "unknown"  # 'passed', 'failed', 'withdrawn', 'superseded', 'unknown'
     vote_type: str = "voice"  # 'roll_call', 'voice', 'unanimous', 'consent'
     votes: list = field(default_factory=list)
     financial_amount: Optional[float] = None
@@ -50,10 +54,24 @@ class MeetingData:
     end_time: Optional[str] = None
     agenda_posted_date: Optional[date] = None
     location: Optional[str] = None
-    attendance: dict = field(default_factory=dict)  # name -> 'present'/'absent'/'excused'
+    attendance: dict = field(default_factory=dict)  # name -> 'present'/'absent'
+    arrivals: dict = field(default_factory=dict)  # name -> time, for members who came late
     motions: list = field(default_factory=list)
     public_comments: list = field(default_factory=list)
     pdf_source: Optional[str] = None
+    is_draft: bool = False
+    warnings: list = field(default_factory=list)  # things a person should check
+
+
+# "7:40 PM", "6:05P.M.", "7:14 P. M."
+TIME = r'\d{1,2}:\d{2}\s*[AP]\.?\s*M\b\.?'
+TITLE = r'(?:Trustee|Clerk|Treasurer|Supervisor)'
+
+
+def clean_time(value: str) -> str:
+    """Normalize a time to the form '7:40 PM'."""
+    digits, half = re.match(r'(\d{1,2}:\d{2})\s*([AP])', value, re.IGNORECASE).groups()
+    return f"{digits} {half.upper()}M"
 
 
 class MeetingMinutesExtractor:
@@ -68,6 +86,7 @@ class MeetingMinutesExtractor:
         "Linda Minarik": ("trustee", "Minarik"),
         "Joshua Upleger": ("trustee", "Upleger"),
         "Andrew Eichorn": ("trustee", "Eichorn"),
+        "Sharilynn K. Willette": ("trustee", "Willette"),
     }
 
     # Short name to full name mapping
@@ -80,19 +99,74 @@ class MeetingMinutesExtractor:
         "Minark": "Linda Minarik",  # Common typo in minutes
         "Upleger": "Joshua Upleger",
         "Eichorn": "Andrew Eichorn",
+        "Willette": "Sharilynn K. Willette",
+        "Wilette": "Sharilynn K. Willette",  # Typo in minutes
     }
+    _BY_SURNAME = {short.lower(): full for short, full in SHORT_NAMES.items()}
+
+    MOTION_PATTERN = re.compile(
+        rf"\b([A-Z][A-Z'-]+),?\s+(?:MOVED|MOTIONED),?\s+(?:supported|seconded)\s+by\s+"
+        rf"(?:and\s+)?(?:{TITLE}\s+)?([A-Z][A-Z'-]+)\s+to\s+",
+        re.IGNORECASE
+    )
+
+    # Occasionally written "NAME MOTIONED to ..., supported by NAME"
+    MOTION_PATTERN_2 = re.compile(
+        rf"\b([A-Z][A-Z'-]+),?\s+(?:MOVED|MOTIONED)\s+to\s+((?:(?!supported|seconded|MOTIONED).){{5,400}}?),?"
+        rf"\s+(?:supported|seconded)\s+by\s+(?:{TITLE}\s+)?([A-Z][A-Z'-]+)",
+        re.IGNORECASE | re.DOTALL
+    )
+
+    # A motion's wording ends where one of these starts a new line
+    DESCRIPTION_END = re.compile(
+        rf"\n(?=After\b|No (?:more|further|other|discussion)\b"
+        rf"|[^\w\n]{{0,3}}(?:Some|Much|Little|Very little)\s+(?:more\s+)?discussion\b|ACTION\b|ALL IN FAVOR|THE MOTION\b"
+        rf"|ROLL CALL|AYES?\b|{TIME}\s+{TITLE}|[IVX]+\.\s|\d+\.\s|_{{3,}}"
+        rf"|{TITLE}\s+\w+\s+(?:[\u2013-]|and\s+{TITLE}|asked|said|explained))"
+        rf"|(?<=as presented\.)\s|(?<=as corrected\.)\s",
+        re.IGNORECASE
+    )
 
     def __init__(self, pdf_path: str):
         self.pdf_path = Path(pdf_path)
         self.text = ""
         self.pages = []
+        self.warnings = []
+
+    def person(self, name: str) -> str:
+        """Full name for a surname as printed in the minutes, in any case."""
+        surname = re.sub(rf'^{TITLE}\s+', '', name.strip(" .,;"), flags=re.IGNORECASE)
+        full_name = self._BY_SURNAME.get(surname.lower())
+        if full_name is None:
+            self.warnings.append(f"Unknown name: {surname!r}")
+            return surname.title()
+        return full_name
+
+    def people(self, text: str) -> list:
+        """Full names from a list such as 'Peck, Bain, and Minarik.'"""
+        text = " ".join(text.split()).strip(" .")
+        if not text or re.fullmatch(r'non[ew]|n/?a|\d+', text, re.IGNORECASE):
+            return []
+        names = re.split(r'\s*,\s*(?:and\s+)?|\s+and\s+', text)
+        return [self.person(name) for name in names if name.strip(" .")]
 
     def extract_text(self) -> str:
         """Extract all text from the PDF."""
         with pdfplumber.open(self.pdf_path) as pdf:
             self.pages = [page.extract_text() or "" for page in pdf.pages]
             self.text = "\n".join(self.pages)
+        # Page footers can fall in the middle of a motion or a roll call
+        self.text = re.sub(
+            r'^(?:.*\bBD (?:DRAFT )?MINUTES|bd of trustee.*)[ \t]*\n?', '', self.text,
+            flags=re.IGNORECASE | re.MULTILINE
+        )
         return self.text
+
+    def check_is_minutes(self):
+        """Agenda packets contain the previous meeting's minutes, so check the title."""
+        heading = self.text[:700]
+        if not re.search(r'BOARD\s+(?:OF\s+TRUSTEES\s+)?MEETING\s+MINUTES', heading, re.IGNORECASE):
+            raise NotMinutesError("the first page is not titled Board Meeting Minutes")
 
     def parse_date(self, date_str: str) -> Optional[date]:
         """Parse various date formats."""
@@ -125,27 +199,25 @@ class MeetingMinutesExtractor:
             "start_time": None,
         }
 
-        # Match meeting type
-        if re.search(r'SPECIAL.*MEETING', self.text, re.IGNORECASE):
-            result["meeting_type"] = "special"
-        elif re.search(r'BUDGET.*MEETING', self.text, re.IGNORECASE):
-            result["meeting_type"] = "budget"
-        elif re.search(r'PLANNING', self.text, re.IGNORECASE):
-            result["meeting_type"] = "planning"
+        # Match meeting type on the title only: the text mentions other meetings
+        title = re.search(r'^(.*)\bMEETING\s+MINUTES', self.text, re.IGNORECASE | re.MULTILINE)
+        for meeting_type in ("special", "budget", "emergency"):
+            if title and meeting_type in title.group(1).lower():
+                result["meeting_type"] = meeting_type
 
         # Extract date - pattern: "DATE JANUARY 14TH, 2025"
         date_match = re.search(
-            r'DATE\s+([A-Z]+\s+\d+(?:ST|ND|RD|TH)?,?\s+\d{4})',
+            r'^DATE:?\s+([A-Z]+\s+\d+(?:ST|ND|RD|TH)?,?\s+\d{4})',
             self.text,
-            re.IGNORECASE
+            re.IGNORECASE | re.MULTILINE
         )
         if date_match:
             result["meeting_date"] = self.parse_date(date_match.group(1))
 
         # Extract time - pattern: "TIME: 6:00 P.M."
-        time_match = re.search(r'TIME:?\s*(\d{1,2}:\d{2}\s*[AP]\.?M\.?)', self.text, re.IGNORECASE)
+        time_match = re.search(rf'TIME:?\s*({TIME})', self.text, re.IGNORECASE)
         if time_match:
-            result["start_time"] = time_match.group(1).replace(".", "").upper()
+            result["start_time"] = clean_time(time_match.group(1))
 
         return result
 
@@ -160,138 +232,158 @@ class MeetingMinutesExtractor:
             return self.parse_date(match.group(1))
         return None
 
-    def extract_attendance(self) -> dict:
-        """Extract roll call attendance."""
-        attendance = {}
+    def extract_attendance(self) -> tuple:
+        """Extract opening roll call attendance, and arrival times of latecomers."""
+        attendance, arrivals = {}, {}
 
-        # Find ROLL CALL section
-        roll_match = re.search(
-            r'ROLL\s+CALL:?\s*([^\n]+)',
-            self.text,
-            re.IGNORECASE
+        # The list can wrap, and can be followed by a sentence about other people
+        present = re.search(
+            r'^ROLL CALL:\s*(.+?)(?=\.\s|\n(?:MEMBERS|OTHER)|\n[IVX]+\.)',
+            self.text, re.IGNORECASE | re.MULTILINE | re.DOTALL
         )
-        if roll_match:
-            present_names = roll_match.group(1)
-            # Split by comma and "and"
-            names = re.split(r',\s*|\s+and\s+', present_names)
-            for name in names:
-                name = name.strip()
-                if name in self.SHORT_NAMES:
-                    attendance[self.SHORT_NAMES[name]] = "present"
+        if present:
+            for name in self.people(present.group(1)):
+                attendance[name] = "present"
 
-        # Find MEMBERS ABSENT section
-        absent_match = re.search(
-            r'MEMBERS\s+ABSENT:?\s*([^\n]+)',
-            self.text,
-            re.IGNORECASE
-        )
-        if absent_match:
-            absent_text = absent_match.group(1).strip()
-            if absent_text.lower() != "none":
-                names = re.split(r',\s*|\s+and\s+', absent_text)
-                for name in names:
-                    name = name.strip()
-                    if name in self.SHORT_NAMES:
-                        attendance[self.SHORT_NAMES[name]] = "absent"
+        absent = re.search(r'MEMBERS\s+ABSENT:?[ \t]*([^\n]*)', self.text, re.IGNORECASE)
+        if absent:
+            for name in self.people(absent.group(1)):
+                attendance[name] = "absent"
 
-        return attendance
+        for match in re.finditer(
+            rf"({TIME})\s+{TITLE}\s+([A-Z'-]+)\s+(?:entered|arrived|joined)", self.text, re.IGNORECASE
+        ):
+            arrivals[self.person(match.group(2))] = clean_time(match.group(1))
 
-    def extract_motions(self) -> list:
-        """Extract all motions from the meeting."""
+        if not attendance:
+            self.warnings.append("No roll call attendance found")
+        return attendance, arrivals
+
+    def extract_motions(self, members=()) -> list:
+        """Extract all motions from the meeting.
+
+        Each motion owns the text up to the next motion, so a voice vote can't
+        pick up the roll call that belongs to the motion after it.
+        """
         motions = []
-        motion_number = 0
-
-        # Pattern for motions: "NAME MOVED/MOTIONED, supported by NAME"
-        motion_pattern = re.compile(
-            r'(?:TRUSTEE\s+|CLERK\s+|TREASURER\s+|SUPERVISOR\s+)?'
-            r'(\w+)\s+(?:MOVED|MOTIONED),?\s+supported\s+by\s+'
-            r'(?:Trustee\s+|Clerk\s+|Treasurer\s+|Supervisor\s+)?(\w+)\s+to\s+(.+?)(?=\n\n|\nAfter|\nACTION|\nTHE MOTION|\nROLL CALL)',
-            re.IGNORECASE | re.DOTALL
+        # (start, end, mover, seconder, wording if it comes before the seconder)
+        matches = sorted(
+            [(m.start(), m.end(), m[1], m[2], None) for m in self.MOTION_PATTERN.finditer(self.text)]
+            + [(m.start(), m.end(), m[1], m[3], m[2]) for m in self.MOTION_PATTERN_2.finditer(self.text)]
         )
 
-        for match in motion_pattern.finditer(self.text):
-            motion_number += 1
-            mover = match.group(1).strip()
-            seconder = match.group(2).strip()
-            description = match.group(3).strip()
+        headings = len(re.findall(r'\b(?:supported|seconded)\s+by\b', self.text, re.IGNORECASE))
+        if headings != len(matches):
+            self.warnings.append(
+                f"Found {len(matches)} motions, but 'supported by' appears {headings} times")
 
-            # Clean up description
-            description = re.sub(r'\s+', ' ', description)
-            description = description.rstrip('.')
+        for number, (_, start, mover, seconder, wording) in enumerate(matches, start=1):
+            end = matches[number][0] if number < len(matches) else len(self.text)
+            section = self.text[start:end]
+
+            if wording is None:
+                wording = self.DESCRIPTION_END.split(section, maxsplit=1)[0]
+            description = re.sub(r'\s+', ' ', wording).strip().rstrip('.')
 
             motion = Motion(
-                motion_number=motion_number,
+                motion_number=number,
                 description=description,
-                mover=self.SHORT_NAMES.get(mover, mover),
-                seconder=self.SHORT_NAMES.get(seconder, seconder),
+                mover=self.person(mover),
+                seconder=self.person(seconder),
+                category=self.categorize_motion(description),
+                motion_type=self.determine_motion_type(description),
             )
+            if motion.motion_type != "consent":
+                motion.financial_amount = self.extract_amount(wording)
 
-            # Categorize the motion
-            motion.category = self.categorize_motion(description)
-            motion.motion_type = self.determine_motion_type(description)
-
-            # Extract financial amount if present
-            amount_match = re.search(r'\$([0-9,]+(?:\.\d{2})?)', description)
-            if amount_match:
-                motion.financial_amount = float(amount_match.group(1).replace(',', ''))
-
-            # Look for vote information after this motion
-            motion_end = match.end()
-            vote_section = self.text[motion_end:motion_end + 500]
-
-            # Check for roll call vote
-            if "ROLL CALL VOTE" in vote_section:
+            motion.votes = self.extract_roll_call_votes(section)
+            if motion.votes or re.search(r'ROLL CALL VOTE', section):
                 motion.vote_type = "roll_call"
-                motion.votes = self.extract_roll_call_votes(vote_section)
-            elif "THE MOTION CARRIED" in vote_section:
-                motion.vote_type = "voice"
-                motion.outcome = "passed"
-            elif "THE MOTION FAILED" in vote_section:
-                motion.vote_type = "voice"
-                motion.outcome = "failed"
+            motion.outcome = self.extract_outcome(section, motion)
+
+            if motions and motions[-1].outcome == "unknown" and self.is_amendment(motions[-1], motion):
+                motions[-1].outcome = "superseded"
 
             motions.append(motion)
 
+        for motion in motions:
+            self.check_motion(motion, members)
         return motions
 
+    @staticmethod
+    def is_amendment(previous: Motion, motion: Motion) -> bool:
+        """Whether a motion restates the one before it in amended form."""
+        text = motion.description.lower()
+        if re.match(r'amend (?:the )?previous\b', text):
+            return True
+        if not re.search(r'\bamend(?:ed|ing|ments?)?\b', text):
+            return False
+        words = set(re.findall(r'\w{4,}', previous.description.lower()))
+        return len(words & set(re.findall(r'\w{4,}', text))) >= 0.8 * len(words)
+
+    def extract_amount(self, wording: str) -> Optional[float]:
+        """The motion's dollar amount, or None if the wording gives several."""
+        money = r'\$\s*(\d[\d,]*(?:\.\d{2})?)|\b(\d{1,3}(?:,\d{3})+\.\d{2})\b'
+        total = re.search(r'\bTOTAL\s+\$([\d,]+\.\d{2})[ \t]*$', wording, re.MULTILINE)
+        if total:
+            return float(total.group(1).replace(',', ''))
+        # Rates such as "$50 a year per parcel" are not the cost of the motion
+        wording = re.sub(r'\$[\d,.]+\s+(?:(?:a|per)\s+year\s+)?per\s+(?:parcel|hour|household|unit)', '', wording)
+        amounts = {float((a or b).rstrip(',').replace(',', '')) for a, b in re.findall(money, wording)}
+        return amounts.pop() if len(amounts) == 1 else None
+
+    def extract_outcome(self, section: str, motion: Motion) -> str:
+        """Outcome as stated in the minutes, or from the roll call if not stated."""
+        stated = re.search(
+            r'^THE MOTION\s+(?:WAS\s+)?(NOT\s+CARRIED|CARRIED|PASSED|FAILED|DEFEATED)',
+            section, re.IGNORECASE | re.MULTILINE
+        )
+        if stated:
+            word = stated.group(1).upper()
+            return "passed" if word in ("CARRIED", "PASSED") else "failed"
+        if re.search(r'\bmotion\s+was\s+withdrawn\b', section, re.IGNORECASE):
+            return "withdrawn"
+        if motion.votes:
+            yes = sum(v.vote == "yes" for v in motion.votes)
+            no = sum(v.vote == "no" for v in motion.votes)
+            return "passed" if yes > no else "failed"
+        # Minutes usually end with the motion to adjourn, with no result stated
+        if re.match(r'adjourn\b', motion.description, re.IGNORECASE):
+            return "passed"
+        return "unknown"
+
     def extract_roll_call_votes(self, text: str) -> list:
-        """Extract individual votes from a roll call vote section."""
+        """Extract individual votes from one motion's section of the minutes."""
         votes = []
-
-        # Pattern: AYES: Name1, Name2, Name3 and Name4
-        ayes_match = re.search(r'AYES?:?\s*([^\n]+)', text, re.IGNORECASE)
-        if ayes_match:
-            ayes_text = ayes_match.group(1).strip()
-            if ayes_text.lower() != "none":
-                names = re.split(r',\s*|\s+and\s+', ayes_text)
-                for name in names:
-                    name = name.strip()
-                    if name and name in self.SHORT_NAMES:
-                        votes.append(Vote(self.SHORT_NAMES[name], "yes"))
-
-        # Pattern: NAYS: Name1, Name2
-        nays_match = re.search(r'NAYS?:?\s*([^\n]+)', text, re.IGNORECASE)
-        if nays_match:
-            nays_text = nays_match.group(1).strip()
-            if nays_text.lower() != "none":
-                names = re.split(r',\s*|\s+and\s+', nays_text)
-                for name in names:
-                    name = name.strip()
-                    if name and name in self.SHORT_NAMES:
-                        votes.append(Vote(self.SHORT_NAMES[name], "no"))
-
-        # Pattern: ABSENT: Name1
-        absent_match = re.search(r'ABSENT:?\s*([^\n]+)', text, re.IGNORECASE)
-        if absent_match:
-            absent_text = absent_match.group(1).strip()
-            if absent_text.lower() != "none":
-                names = re.split(r',\s*|\s+and\s+', absent_text)
-                for name in names:
-                    name = name.strip()
-                    if name and name in self.SHORT_NAMES:
-                        votes.append(Vote(self.SHORT_NAMES[name], "absent"))
-
+        for label, value in (("AYES?", "yes"), ("NAYS?", "no"),
+                             ("ABSTAIN(?:ED|ING)?", "abstain"), ("ABSENT", "absent")):
+            # A list that ends in a comma or "and" continues on the next line
+            found = re.findall(rf'^{label}:?[ \t]*((?:[^\n]*(?:,|\band)[ \t]*\n(?!NAY|ABS|THE MOTION))*[^\n]*)', text, re.MULTILINE)
+            if len(found) > 1:
+                self.warnings.append(f"More than one {value!r} list for a single motion")
+            if found:
+                votes.extend(Vote(name, value) for name in self.people(found[0]))
         return votes
+
+    def check_motion(self, motion: Motion, members):
+        """Record anything about a motion that doesn't add up."""
+        where = f"Motion {motion.motion_number}"
+        if motion.outcome == "unknown":
+            self.warnings.append(f"{where}: no outcome found")
+        if len(motion.description) > 900:
+            self.warnings.append(f"{where}: the wording looks too long")
+        if not motion.votes:
+            return
+        names = [v.official_name for v in motion.votes]
+        if len(names) != len(set(names)):
+            self.warnings.append(f"{where}: a member is listed twice in the roll call")
+        if members and set(names) != set(members):
+            missing = sorted(set(members) ^ set(names))
+            self.warnings.append(f"{where}: roll call doesn't match the board: {', '.join(missing)}")
+        yes = sum(v.vote == "yes" for v in motion.votes)
+        no = sum(v.vote == "no" for v in motion.votes)
+        if motion.outcome in ("passed", "failed") and (yes > no) != (motion.outcome == "passed"):
+            self.warnings.append(f"{where}: recorded as {motion.outcome} but the vote was {yes}-{no}")
 
     def categorize_motion(self, description: str) -> str:
         """Categorize a motion based on its description."""
@@ -334,90 +426,60 @@ class MeetingMinutesExtractor:
             return "other"
 
     def extract_public_comments(self) -> list:
-        """Extract public comment periods."""
+        """Extract public comment periods and timed public hearings."""
+        marker = re.compile(
+            rf"(?:(?P<open>open(?:ed)?)|(?P<close>closed?))\s+(?:(?:for|to)\s+)?(?:the\s+)?"
+            rf"public\s+(?P<kind>comment|hearing)s?:?\s+(?:at\s+)?(?P<time>{TIME})"
+            rf"|public\s+(?P<kind2>comment|hearing)s?\s+(?:(?P<open2>opened)|(?P<close2>closed))"
+            rf"\s+(?:at\s+)?(?P<time2>{TIME})",
+            re.IGNORECASE
+        )
         comments = []
+        current = None  # the open period, with the position where its text starts
 
-        # Pattern for general public comments
-        general_pattern = re.compile(
-            r'(?:OPEN(?:ED)?(?:\s+FOR|\s+TO)?\s+PUBLIC\s+COMMENT)\s+at\s+(\d{1,2}:\d{2}\s*[AP]\.?M\.?).*?'
-            r'(?:CLOSE[D]?(?:\s+FOR|\s+TO)?\s+PUBLIC\s+COMMENT)\s+at\s+(\d{1,2}:\d{2}\s*[AP]\.?M\.?)',
-            re.IGNORECASE | re.DOTALL
-        )
+        for match in marker.finditer(self.text):
+            kind = (match["kind"] or match["kind2"]).lower()
+            comment_type = "general" if kind == "comment" else "public_hearing"
+            time = clean_time(match["time"] or match["time2"])
 
-        for match in general_pattern.finditer(self.text):
-            start_time = match.group(1).replace(".", "").upper()
-            end_time = match.group(2).replace(".", "").upper()
-            section_text = match.group(0)
+            if match["open"] or match["open2"]:
+                if current:
+                    self.warnings.append(f"Public {kind} period has no closing time")
+                current = (PublicComment(comment_type=comment_type, start_time=time), match.end())
+                comments.append(current[0])
+            elif current and current[0].comment_type == comment_type:
+                comment, start = current
+                comment.end_time = time
+                comment.summary = self.summarize_comments(self.text[start:match.start()])
+                current = None
 
-            comment = PublicComment(
-                comment_type="general",
-                start_time=start_time,
-                end_time=end_time,
-            )
-
-            # Check if any comments were made
-            if "no comment" in section_text.lower():
-                comment.summary = "No public comments"
-            else:
-                # Try to extract comment content
-                comment.summary = self.extract_comment_content(section_text)
-
-            comments.append(comment)
-
-        # Pattern for public hearings
-        hearing_pattern = re.compile(
-            r'OPEN(?:ED)?(?:\s+FOR)?\s+PUBLIC\s+HEARING\s+at\s+(\d{1,2}:\d{2}\s*[AP]\.?M\.?).*?'
-            r'CLOSE[D]?(?:\s+FOR)?\s+PUBLIC\s+HEARING\s+at\s+(\d{1,2}:\d{2}\s*[AP]\.?M\.?)',
-            re.IGNORECASE | re.DOTALL
-        )
-
-        for match in hearing_pattern.finditer(self.text):
-            start_time = match.group(1).replace(".", "").upper()
-            end_time = match.group(2).replace(".", "").upper()
-
-            comment = PublicComment(
-                comment_type="public_hearing",
-                start_time=start_time,
-                end_time=end_time,
-            )
-            comments.append(comment)
-
+        if current:
+            self.warnings.append("Last public comment period has no closing time")
         return comments
 
-    def extract_comment_content(self, section_text: str) -> str:
-        """Extract actual comment content from a public comment section."""
-        # Remove the open/close markers
-        content = re.sub(
-            r'(?:OPEN(?:ED)?|CLOSE[D]?).*?(?:COMMENT|HEARING).*?(?:at\s+\d{1,2}:\d{2}\s*[AP]\.?M\.?)',
-            '',
-            section_text,
-            flags=re.IGNORECASE
-        )
-        content = content.strip()
-
-        if content and len(content) > 10:
-            return content[:500]  # Limit length
-        return "Comments recorded"
+    def summarize_comments(self, section: str) -> str:
+        """The first 500 characters of a comment period, or a note that there were none."""
+        content = " ".join(section.split())
+        if len(content) < 60 and re.match(r'(?:none\b|no (?:public )?comments?\b)', content, re.IGNORECASE):
+            return "No public comments"
+        return content if len(content) <= 500 else content[:499] + "\u2026"
 
     def extract_end_time(self) -> Optional[str]:
         """Extract meeting end time from adjournment."""
         match = re.search(
-            r'adjourn.*?at\s+(\d{1,2}:\d{2}\s*[AP]\.?M\.?)',
-            self.text,
-            re.IGNORECASE
+            rf'\badjourn\b[^.]{{0,60}}?at\s+({TIME})', self.text, re.IGNORECASE
         )
-        if match:
-            return match.group(1).replace(".", "").upper()
-        return None
+        return clean_time(match.group(1)) if match else None
 
     def extract(self) -> MeetingData:
         """Extract all meeting data from the PDF."""
         self.extract_text()
+        self.check_is_minutes()
 
         header = self.extract_meeting_header()
         agenda_date = self.extract_agenda_posted_date()
-        attendance = self.extract_attendance()
-        motions = self.extract_motions()
+        attendance, arrivals = self.extract_attendance()
+        motions = self.extract_motions(members=attendance)
         comments = self.extract_public_comments()
         end_time = self.extract_end_time()
 
@@ -428,9 +490,12 @@ class MeetingMinutesExtractor:
             end_time=end_time,
             agenda_posted_date=agenda_date,
             attendance=attendance,
+            arrivals=arrivals,
             motions=motions,
             public_comments=comments,
             pdf_source=self.pdf_path.name,
+            is_draft="draft" in self.pdf_path.name.lower(),
+            warnings=self.warnings,
         )
 
 

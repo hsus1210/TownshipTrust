@@ -1,11 +1,29 @@
 """Load extracted PDF data into the database."""
 
+import hashlib
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from database import get_connection, init_db
-from extraction.pdf_extractor import extract_meeting, MeetingData
+from extraction.pdf_extractor import (
+    extract_meeting, MeetingData, MeetingMinutesExtractor, NotMinutesError
+)
+
+QUORUM = 4  # of the seven board members
+
+
+def get_file_hash(filepath: Path) -> str:
+    """Calculate the SHA-256 hash of a file. Every import path must use this one."""
+    return hashlib.sha256(Path(filepath).read_bytes()).hexdigest()
+
+
+def is_duplicate(file_hash: str) -> bool:
+    """Check if this exact file has already been processed."""
+    conn = get_connection()
+    row = conn.execute("SELECT id FROM processed_files WHERE file_hash = ?", (file_hash,)).fetchone()
+    conn.close()
+    return row is not None
 
 
 def get_or_create_township(conn, name: str = "Flushing Township") -> int:
@@ -24,204 +42,156 @@ def get_or_create_township(conn, name: str = "Flushing Township") -> int:
     return cursor.lastrowid
 
 
-def get_or_create_official(conn, township_id: int, name: str, role: str) -> int:
+def get_or_create_official(conn, township_id: int, name: str) -> int:
     """Get or create an official and return their ID."""
-    cursor = conn.cursor()
-    cursor.execute("""
+    row = conn.execute("""
         SELECT id FROM officials WHERE township_id = ? AND name = ?
-    """, (township_id, name))
-    row = cursor.fetchone()
+    """, (township_id, name)).fetchone()
     if row:
         return row[0]
 
-    cursor.execute("""
+    role = MeetingMinutesExtractor.OFFICIALS.get(name, ("trustee",))[0]
+    return conn.execute("""
         INSERT INTO officials (township_id, name, role, is_active)
         VALUES (?, ?, ?, TRUE)
-    """, (township_id, name, role))
-    conn.commit()
-    return cursor.lastrowid
+    """, (township_id, name, role)).lastrowid
 
 
-def load_meeting(conn, township_id: int, meeting_data: MeetingData) -> int:
-    """Load a meeting into the database."""
-    cursor = conn.cursor()
+def save_meeting(conn, township_id: int, data: MeetingData) -> int:
+    """Insert a meeting, or replace what is stored for it. Returns the meeting ID.
 
-    # Check if meeting already exists
-    cursor.execute("""
-        SELECT id FROM meetings
+    Returns None if approved minutes are already stored and this is only a draft.
+    The caller commits, so a failure part way through changes nothing.
+    """
+    meeting_date = data.meeting_date.isoformat()
+    details = (
+        data.start_time, data.end_time,
+        data.agenda_posted_date and data.agenda_posted_date.isoformat(),
+        sum(status == "present" for status in data.attendance.values()) >= QUORUM,
+        data.pdf_source,
+    )
+    existing = conn.execute("""
+        SELECT id, pdf_source FROM meetings
         WHERE township_id = ? AND meeting_date = ? AND meeting_type = ?
-    """, (township_id, meeting_data.meeting_date, meeting_data.meeting_type))
-    existing = cursor.fetchone()
+    """, (township_id, meeting_date, data.meeting_type)).fetchone()
+
     if existing:
-        print(f"  Meeting already exists: {meeting_data.meeting_date}")
-        return existing[0]
+        if data.is_draft and "draft" not in (existing["pdf_source"] or "").lower():
+            return None
+        meeting_id = existing["id"]
+        conn.execute("""
+            UPDATE meetings SET start_time = ?, end_time = ?, agenda_posted_date = ?,
+                                quorum_present = ?, pdf_source = ?
+            WHERE id = ?
+        """, (*details, meeting_id))
+        conn.execute(
+            "DELETE FROM votes WHERE motion_id IN (SELECT id FROM motions WHERE meeting_id = ?)",
+            (meeting_id,))
+        conn.execute("DELETE FROM motions WHERE meeting_id = ?", (meeting_id,))
+        conn.execute("DELETE FROM attendance WHERE meeting_id = ?", (meeting_id,))
+        conn.execute("DELETE FROM public_comments WHERE meeting_id = ?", (meeting_id,))
+    else:
+        meeting_id = conn.execute("""
+            INSERT INTO meetings (
+                start_time, end_time, agenda_posted_date, quorum_present, pdf_source,
+                township_id, meeting_type, meeting_date
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (*details, township_id, data.meeting_type, meeting_date)).lastrowid
 
-    # Insert meeting
-    cursor.execute("""
-        INSERT INTO meetings (
-            township_id, meeting_type, meeting_date, start_time, end_time,
-            agenda_posted_date, quorum_present, pdf_source
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        township_id,
-        meeting_data.meeting_type,
-        meeting_data.meeting_date,
-        meeting_data.start_time,
-        meeting_data.end_time,
-        meeting_data.agenda_posted_date,
-        len([s for s in meeting_data.attendance.values() if s == 'present']) >= 4,
-        meeting_data.pdf_source
-    ))
-    meeting_id = cursor.lastrowid
-    conn.commit()
+    def official(name):
+        return get_or_create_official(conn, township_id, name)
 
-    return meeting_id
+    for name, status in data.attendance.items():
+        arrival = data.arrivals.get(name)
+        conn.execute("""
+            INSERT INTO attendance (meeting_id, official_id, status, arrival_time)
+            VALUES (?, ?, ?, ?)
+        """, (meeting_id, official(name), "present" if arrival else status, arrival))
 
-
-def load_attendance(conn, township_id: int, meeting_id: int, attendance: dict):
-    """Load attendance records."""
-    cursor = conn.cursor()
-
-    # Official roles mapping
-    roles = {
-        "Frederick R. Thorsby": "supervisor",
-        "Wendy D. Meinburg": "clerk",
-        "Terry A. Peck": "treasurer",
-        "William Bain": "trustee",
-        "Linda Minarik": "trustee",
-        "Joshua Upleger": "trustee",
-        "Andrew Eichorn": "trustee",
-    }
-
-    for name, status in attendance.items():
-        role = roles.get(name, "trustee")
-        official_id = get_or_create_official(conn, township_id, name, role)
-
-        try:
-            cursor.execute("""
-                INSERT INTO attendance (meeting_id, official_id, status)
-                VALUES (?, ?, ?)
-            """, (meeting_id, official_id, status))
-        except Exception:
-            pass  # Already exists
-
-    conn.commit()
-
-
-def load_motions(conn, township_id: int, meeting_id: int, motions: list):
-    """Load motions and votes."""
-    cursor = conn.cursor()
-
-    roles = {
-        "Frederick R. Thorsby": "supervisor",
-        "Wendy D. Meinburg": "clerk",
-        "Terry A. Peck": "treasurer",
-        "William Bain": "trustee",
-        "Linda Minarik": "trustee",
-        "Joshua Upleger": "trustee",
-        "Andrew Eichorn": "trustee",
-    }
-
-    for motion in motions:
-        # Get mover and seconder IDs
-        mover_id = None
-        seconder_id = None
-
-        if motion.mover:
-            role = roles.get(motion.mover, "trustee")
-            mover_id = get_or_create_official(conn, township_id, motion.mover, role)
-
-        if motion.seconder:
-            role = roles.get(motion.seconder, "trustee")
-            seconder_id = get_or_create_official(conn, township_id, motion.seconder, role)
-
-        cursor.execute("""
+    for motion in data.motions:
+        motion_id = conn.execute("""
             INSERT INTO motions (
                 meeting_id, motion_number, motion_type, category,
                 description, mover_id, seconder_id, outcome, vote_type,
                 financial_amount
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
-            meeting_id,
-            motion.motion_number,
-            motion.motion_type,
-            motion.category,
-            motion.description,
-            mover_id,
-            seconder_id,
-            motion.outcome,
-            motion.vote_type,
-            motion.financial_amount
-        ))
-        motion_id = cursor.lastrowid
+            meeting_id, motion.motion_number, motion.motion_type, motion.category,
+            motion.description, official(motion.mover), official(motion.seconder),
+            motion.outcome, motion.vote_type, motion.financial_amount
+        )).lastrowid
+        conn.executemany(
+            "INSERT INTO votes (motion_id, official_id, vote) VALUES (?, ?, ?)",
+            [(motion_id, official(vote.official_name), vote.vote) for vote in motion.votes])
 
-        # Load individual votes
-        for vote in motion.votes:
-            role = roles.get(vote.official_name, "trustee")
-            official_id = get_or_create_official(conn, township_id, vote.official_name, role)
+    conn.executemany("""
+        INSERT INTO public_comments (meeting_id, comment_period_type, topic, summary)
+        VALUES (?, ?, ?, ?)
+    """, [(meeting_id, c.comment_type, c.topic, c.summary) for c in data.public_comments])
 
-            try:
-                cursor.execute("""
-                    INSERT INTO votes (motion_id, official_id, vote)
-                    VALUES (?, ?, ?)
-                """, (motion_id, official_id, vote.vote))
-            except Exception:
-                pass  # Already exists
-
-    conn.commit()
+    # Current board members are those on the roll of the most recent meeting
+    conn.execute("""
+        UPDATE officials SET is_active = id IN (
+            SELECT official_id FROM attendance WHERE meeting_id = (
+                SELECT m.id FROM meetings m JOIN attendance a ON a.meeting_id = m.id
+                WHERE m.township_id = ? ORDER BY m.meeting_date DESC LIMIT 1))
+        WHERE township_id = ?
+    """, (township_id, township_id))
+    return meeting_id
 
 
-def load_public_comments(conn, meeting_id: int, comments: list):
-    """Load public comment records."""
-    cursor = conn.cursor()
+def process_pdf(pdf_path: Path) -> dict:
+    """Extract one PDF and store it.
 
-    for comment in comments:
-        cursor.execute("""
-            INSERT INTO public_comments (
-                meeting_id, comment_period_type, topic, summary
-            ) VALUES (?, ?, ?, ?)
-        """, (
-            meeting_id,
-            comment.comment_type,
-            comment.topic,
-            comment.summary
-        ))
-
-    conn.commit()
-
-
-def process_pdf(pdf_path: Path) -> bool:
-    """Process a single PDF file."""
+    Returns a dict whose "status" is "success", "skipped" or "failed", with a
+    "reason" unless it succeeded.
+    """
+    pdf_path = Path(pdf_path)
     print(f"Processing: {pdf_path.name}")
 
     try:
-        meeting_data = extract_meeting(str(pdf_path))
+        data = extract_meeting(str(pdf_path))
+    except NotMinutesError as e:
+        print(f"  Skipped: {e}")
+        return {"status": "skipped", "reason": f"not board minutes: {e}"}
+    except Exception as e:
+        print(f"  Could not read the PDF: {e}")
+        return {"status": "failed", "reason": str(e)}
 
-        if not meeting_data.meeting_date:
-            print(f"  Could not extract meeting date, skipping")
-            return False
+    if not data.meeting_date:
+        print("  Could not extract the meeting date")
+        return {"status": "failed", "reason": "no date extracted"}
 
-        conn = get_connection()
+    conn = get_connection()
+    try:
         township_id = get_or_create_township(conn)
-
-        meeting_id = load_meeting(conn, township_id, meeting_data)
-        load_attendance(conn, township_id, meeting_id, meeting_data.attendance)
-        load_motions(conn, township_id, meeting_id, meeting_data.motions)
-        load_public_comments(conn, meeting_id, meeting_data.public_comments)
-
+        meeting_id = save_meeting(conn, township_id, data)
+        if meeting_id is None:
+            print("  Skipped: approved minutes for this meeting are already stored")
+            return {"status": "skipped", "reason": "approved minutes already stored"}
+        conn.execute("""
+            INSERT INTO processed_files (filename, file_hash, file_size, meeting_id)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(file_hash) DO UPDATE SET
+                filename = excluded.filename, meeting_id = excluded.meeting_id,
+                processed_at = CURRENT_TIMESTAMP
+        """, (pdf_path.name, get_file_hash(pdf_path), pdf_path.stat().st_size, meeting_id))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"  Nothing saved: {e}")
+        return {"status": "failed", "reason": str(e)}
+    finally:
         conn.close()
 
-        print(f"  Date: {meeting_data.meeting_date}")
-        print(f"  Type: {meeting_data.meeting_type}")
-        print(f"  Motions: {len(meeting_data.motions)}")
-        print(f"  Attendance: {len(meeting_data.attendance)}")
-        return True
-
-    except Exception as e:
-        print(f"  Error: {e}")
-        import traceback
-        traceback.print_exc()
-        return False
+    print(f"  {data.meeting_date} {data.meeting_type}: {len(data.motions)} motions, "
+          f"{sum(len(m.votes) for m in data.motions)} votes")
+    for warning in data.warnings:
+        print(f"  CHECK: {warning}")
+    return {
+        "status": "success", "meeting_id": meeting_id, "meeting_date": str(data.meeting_date),
+        "motions": len(data.motions), "warnings": data.warnings,
+    }
 
 
 def process_all_pdfs(pdf_dir: Path):
@@ -238,17 +208,11 @@ def process_all_pdfs(pdf_dir: Path):
 
     print(f"Found {len(all_files)} meeting minute PDFs")
 
-    success = 0
-    failed = 0
-
+    counts = {"success": 0, "skipped": 0, "failed": 0}
     for pdf_path in all_files:
-        if process_pdf(pdf_path):
-            success += 1
-        else:
-            failed += 1
-        print()
+        counts[process_pdf(pdf_path)["status"]] += 1
 
-    print(f"Processed: {success} successful, {failed} failed")
+    print(f"\nProcessed: {counts['success']} loaded, {counts['skipped']} skipped, {counts['failed']} failed")
 
 
 def main():
