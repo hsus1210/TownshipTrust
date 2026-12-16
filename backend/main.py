@@ -744,6 +744,7 @@ async def upload_ordinance(
         conn.commit()
     except Exception as e:
         conn.close()
+        file_path.unlink(missing_ok=True)
         logger.error(f"Failed to create ordinance: {e}", exc_info=True)
         raise HTTPException(status_code=400, detail="Failed to create ordinance. Please check the input and try again.")
 

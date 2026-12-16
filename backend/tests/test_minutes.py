@@ -17,7 +17,7 @@ BACKEND = Path(__file__).parent.parent
 sys.path.insert(0, str(BACKEND))
 
 import database
-from extraction import data_loader
+from extraction import data_loader, ordinance_extractor
 from extraction.pdf_extractor import MeetingMinutesExtractor, NotMinutesError, extract_meeting
 
 PDFS = BACKEND.parent / "data" / "pdfs"
@@ -157,6 +157,31 @@ class LoaderTest(unittest.TestCase):
             self.rows("SELECT o.name, a.status FROM attendance a JOIN officials o ON o.id = a.official_id "
                       "WHERE a.arrival_time = '6:07 PM'"),
             [("Andrew Eichorn", "present")])
+
+    def test_ordinance_file_only_updates_its_own_record(self):
+        conn = database.get_connection()
+        data_loader.get_or_create_township(conn)
+        conn.executemany(
+            "INSERT INTO ordinances (township_id, ordinance_number, title, pdf_source) VALUES (1, ?, 'Title', ?)",
+            [("25-01", "real.pdf"), ("99-9", "wrong.pdf"), ("25-02", "good.pdf")])
+        conn.commit()
+        conn.close()
+        printed = {"wrong.pdf": "25-01", "good.pdf": "25-02", "stray.pdf": "25-01"}
+        for name in printed:
+            (self.folder / name).touch()
+
+        def extract(path):
+            name = Path(path).name
+            return ordinance_extractor.OrdinanceData(
+                ordinance_number=printed[name], title="From PDF", full_text="New text", pdf_source=name)
+
+        with mock.patch.object(ordinance_extractor, "extract_ordinance", side_effect=extract):
+            result = self.quietly(ordinance_extractor.process_all_ordinance_pdfs, self.folder)
+        self.assertEqual((result["processed"], len(result["errors"])), (1, 2))
+        self.assertEqual(
+            self.rows("SELECT ordinance_number, title, full_text, pdf_source FROM ordinances ORDER BY id"),
+            [("25-01", "Title", None, "real.pdf"), ("99-9", "Title", None, "wrong.pdf"),
+             ("25-02", "Title", "New text", "good.pdf")])
 
     def test_packet_and_junk_load_nothing(self):
         self.assertEqual(self.load("250909p.pdf"), "skipped")

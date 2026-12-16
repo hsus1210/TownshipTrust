@@ -1,13 +1,16 @@
 """PDF extraction module for township ordinances."""
 
 import re
+import sys
 import pdfplumber
 from pathlib import Path
 from datetime import datetime, date
 from typing import Optional
 from dataclasses import dataclass
 
-from ..database import get_connection
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+from database import get_connection
 
 
 @dataclass
@@ -258,7 +261,7 @@ def process_ordinance_pdf(
                 title = excluded.title,
                 full_text = excluded.full_text,
                 category = excluded.category,
-                effective_date = excluded.effective_date,
+                effective_date = COALESCE(excluded.effective_date, effective_date),
                 adoption_date = excluded.adoption_date,
                 pdf_source = excluded.pdf_source
         """, (
@@ -291,13 +294,15 @@ def process_ordinance_pdf(
     return ordinance_id
 
 
-def process_all_ordinance_pdfs(directory: str = None, township_id: int = 1) -> dict:
+def process_all_ordinance_pdfs(directory: str = None) -> dict:
     """
-    Process all ordinance PDFs in a directory.
+    Fill in the text of uploaded ordinances.
+
+    Each file only updates the record it was uploaded for. The ordinance number
+    printed in the PDF never decides which record is changed.
 
     Args:
         directory: Directory containing PDFs (defaults to data/ordinances, where uploads are saved)
-        township_id: Township ID
 
     Returns:
         Dict with processing results
@@ -315,7 +320,23 @@ def process_all_ordinance_pdfs(directory: str = None, township_id: int = 1) -> d
 
     for pdf_path in sorted(directory.glob("*.pdf")):
         try:
-            ord_id = process_ordinance_pdf(str(pdf_path), township_id)
+            conn = get_connection()
+            record = conn.execute(
+                "SELECT township_id, ordinance_number, title, category FROM ordinances WHERE pdf_source = ?",
+                (pdf_path.name,)
+            ).fetchone()
+            conn.close()
+            if record is None:
+                raise ValueError("no ordinance record was uploaded with this file")
+
+            printed = extract_ordinance(str(pdf_path)).ordinance_number
+            if printed not in ("UNKNOWN", record["ordinance_number"]):
+                raise ValueError(
+                    f"the PDF says ordinance {printed}, but it was uploaded as {record['ordinance_number']}")
+
+            ord_id = process_ordinance_pdf(
+                str(pdf_path), record["township_id"], override_number=record["ordinance_number"],
+                override_title=record["title"], override_category=record["category"])
             results["processed"] += 1
             results["ordinances"].append({
                 "id": ord_id,
@@ -328,7 +349,6 @@ def process_all_ordinance_pdfs(directory: str = None, township_id: int = 1) -> d
 
 
 if __name__ == "__main__":
-    import sys
     if len(sys.argv) > 1:
         data = extract_ordinance(sys.argv[1])
         print(f"Ordinance: {data.ordinance_number}")
