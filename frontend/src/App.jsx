@@ -3,6 +3,7 @@ import { LayoutDashboard, DollarSign, Users, ScrollText } from 'lucide-react'
 import Overview from './pages/Overview'
 import Financial from './pages/Financial'
 import Meetings from './pages/Meetings'
+import MeetingDetail from './pages/MeetingDetail'
 import Ordinances from './pages/Ordinances'
 
 // The Constitutional, Engagement and Comparison pages are hidden because there is
@@ -59,6 +60,7 @@ function App() {
             <Route path="/" element={<Overview />} />
             <Route path="/financial" element={<Financial />} />
             <Route path="/meetings" element={<Meetings />} />
+            <Route path="/meetings/:key" element={<MeetingDetail />} />
             <Route path="/ordinances" element={<Ordinances />} />
           </Routes>
         </main>

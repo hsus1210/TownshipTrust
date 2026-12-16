@@ -88,6 +88,15 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(motions[-1].description, "discuss complaints")
         self.assertEqual(warnings, ["Motion 5: no outcome found"])
 
+    def test_totals_are_kept_when_no_names_are_given(self):
+        motions, warnings = self.parse(
+            "TRUSTEE BAIN MOVED, supported by Trustee Minarik to amend the agenda.\nAYES: 5\nNAYS: 2\nTHE MOTION CARRIED\n"
+            "TRUSTEE BAIN MOVED, supported by Trustee Minarik to pay the bills.\nAYES: Bain, Peck\nNAYS: None\nTHE MOTION CARRIED\n"
+            "TRUSTEE BAIN MOVED, supported by Trustee Minarik to repave the lot.\nAYES: 2\nNAYS: 5\nTHE MOTION CARRIED\n")
+        self.assertEqual([(m.yes_count, m.no_count, len(m.votes)) for m in motions],
+                         [(5, 2, 0), (None, None, 2), (2, 5, 0)])
+        self.assertEqual(warnings, ["Motion 3: recorded as passed but the vote was 2-5"])
+
     def test_motion_with_no_supporter_is_flagged(self):
         motions, warnings = self.parse("TREASURER PECK MOVED, to approve the Agenda as presented.\n")
         self.assertEqual(motions, [])

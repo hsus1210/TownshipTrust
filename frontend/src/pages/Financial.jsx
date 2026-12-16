@@ -1,7 +1,9 @@
+import { Link } from 'react-router-dom'
 import { FileText } from 'lucide-react'
 import { Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts'
 import Card from '../components/Card'
 import { useBudget, useFinancialMotions } from '../hooks/useApi'
+import { longDate, meetingPath } from '../utils/meetings'
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
 
@@ -86,7 +88,9 @@ export default function Financial() {
                     </p>
                   )}
                   <div className="flex items-center justify-between mt-2 text-sm">
-                    <span className="text-slate-500">{motion.meeting_date}</span>
+                    <Link to={meetingPath(motion)} className="text-primary-700 hover:underline">
+                      {longDate(motion.meeting_date)}
+                    </Link>
                     <span className="flex items-center gap-2">
                       <span className={`px-2 py-1 rounded text-xs capitalize ${
                         motion.outcome === 'failed'

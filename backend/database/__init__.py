@@ -39,6 +39,12 @@ def migrate_db():
             except sqlite3.OperationalError:
                 pass  # Column already exists
 
+    motion_columns = {row[1] for row in cursor.execute("PRAGMA table_info(motions)")}
+    for col_name in ("yes_count", "no_count"):
+        if col_name not in motion_columns:
+            cursor.execute(f"ALTER TABLE motions ADD COLUMN {col_name} INTEGER")
+            print(f"Added column: motions.{col_name}")
+
     conn.commit()
     conn.close()
 

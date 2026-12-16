@@ -63,8 +63,10 @@ CREATE TABLE IF NOT EXISTS motions (
     description TEXT NOT NULL,
     mover_id INTEGER REFERENCES officials(id),
     seconder_id INTEGER REFERENCES officials(id),
-    outcome TEXT NOT NULL, -- 'passed', 'failed', 'tabled', 'withdrawn'
+    outcome TEXT NOT NULL, -- 'passed', 'failed', 'tabled', 'withdrawn', 'superseded', 'unknown'
     vote_type TEXT, -- 'roll_call', 'voice', 'unanimous', 'consent'
+    yes_count INTEGER, -- totals, only when the minutes give numbers instead of names
+    no_count INTEGER,
     financial_amount DECIMAL(15, 2), -- if financial motion
     contract_vendor TEXT, -- if contract-related
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

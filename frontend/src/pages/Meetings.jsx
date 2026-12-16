@@ -1,6 +1,8 @@
+import { Link } from 'react-router-dom'
 import { Calendar } from 'lucide-react'
 import Card from '../components/Card'
 import { useMeetings } from '../hooks/useApi'
+import { longDate, meetingPath } from '../utils/meetings'
 
 function MeetingsList({ meetings }) {
   if (!meetings || meetings.length === 0) {
@@ -14,8 +16,9 @@ function MeetingsList({ meetings }) {
   return (
     <div className="space-y-3">
       {meetings.map((meeting) => (
-        <div
+        <Link
           key={meeting.id}
+          to={meetingPath(meeting)}
           className="flex items-center justify-between p-4 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors"
         >
           <div className="flex items-center gap-4">
@@ -27,7 +30,7 @@ function MeetingsList({ meetings }) {
                 {meeting.meeting_type} Board Meeting
               </p>
               <p className="text-sm text-slate-500">
-                {meeting.meeting_date} {meeting.start_time && `at ${meeting.start_time}`}
+                {longDate(meeting.meeting_date)} {meeting.start_time && `at ${meeting.start_time}`}
               </p>
             </div>
           </div>
@@ -41,7 +44,7 @@ function MeetingsList({ meetings }) {
               {meeting.pdf_source}
             </span>
           </div>
-        </div>
+        </Link>
       ))}
     </div>
   )
@@ -67,7 +70,7 @@ export default function Meetings() {
       <div>
         <h2 className="text-2xl font-bold text-slate-800">Meetings</h2>
         <p className="text-slate-500 mt-1">
-          Meeting records and their source documents
+          Choose a meeting to see its motions and who voted how
         </p>
       </div>
 

@@ -114,12 +114,13 @@ def save_meeting(conn, township_id: int, data: MeetingData) -> int:
             INSERT INTO motions (
                 meeting_id, motion_number, motion_type, category,
                 description, mover_id, seconder_id, outcome, vote_type,
-                financial_amount
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                financial_amount, yes_count, no_count
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             meeting_id, motion.motion_number, motion.motion_type, motion.category,
             motion.description, official(motion.mover), official(motion.seconder),
-            motion.outcome, motion.vote_type, motion.financial_amount
+            motion.outcome, motion.vote_type, motion.financial_amount,
+            motion.yes_count, motion.no_count
         )).lastrowid
         conn.executemany(
             "INSERT INTO votes (motion_id, official_id, vote) VALUES (?, ?, ?)",

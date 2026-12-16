@@ -29,6 +29,9 @@ class Motion:
     outcome: str = "unknown"  # 'passed', 'failed', 'tabled', 'withdrawn', 'superseded', 'unknown'
     vote_type: str = "voice"  # 'roll_call', 'voice', 'unanimous', 'consent'
     votes: list = field(default_factory=list)
+    # Totals, when the minutes give numbers instead of names ("AYES: 5")
+    yes_count: Optional[int] = None
+    no_count: Optional[int] = None
     financial_amount: Optional[float] = None
     category: Optional[str] = None
     motion_type: Optional[str] = None
@@ -159,6 +162,8 @@ class MeetingMinutesExtractor:
         with pdfplumber.open(self.pdf_path) as pdf:
             self.pages = [page.extract_text() or "" for page in pdf.pages]
             self.text = "\n".join(self.pages)
+        # Bullets from the Symbol and Wingdings fonts have no normal character code
+        self.text = re.sub('[\uf000-\uf0ff]', '\u2022', self.text)
         # Page footers can fall in the middle of a motion or a roll call
         self.text = re.sub(
             r'^(?:.*\bBD (?:DRAFT )?MINUTES|bd of trustee.*)[ \t]*\n?', '', self.text,
@@ -306,6 +311,7 @@ class MeetingMinutesExtractor:
                 motion.financial_amount = self.extract_amount(wording)
 
             motion.votes = self.extract_roll_call_votes(section)
+            motion.yes_count, motion.no_count = self.extract_totals(section)
             if motion.votes or re.search(r'ROLL CALL VOTE', section):
                 motion.vote_type = "roll_call"
             motion.outcome = self.extract_outcome(section, motion)
@@ -378,6 +384,15 @@ class MeetingMinutesExtractor:
                 votes.extend(Vote(name, value) for name in self.people(found[0]))
         return votes
 
+    @staticmethod
+    def extract_totals(section: str) -> tuple:
+        """Yes and no totals from a vote recorded as numbers, such as 'AYES: 5'."""
+        yes, no = (re.search(rf'^{label}:?[ \t]*(\d+|none)[ \t.]*$', section, re.IGNORECASE | re.MULTILINE)
+                   for label in ("AYES?", "NAYS?"))
+        if not (yes and no) or not (yes[1].isdigit() or no[1].isdigit()):
+            return None, None
+        return tuple(int(m[1]) if m[1].isdigit() else 0 for m in (yes, no))
+
     def check_motion(self, motion: Motion, members):
         """Record anything about a motion that doesn't add up."""
         where = f"Motion {motion.motion_number}"
@@ -385,6 +400,8 @@ class MeetingMinutesExtractor:
             self.warnings.append(f"{where}: no outcome found")
         if len(motion.description) > 900:
             self.warnings.append(f"{where}: the wording looks too long")
+        if motion.yes_count is not None:
+            self.check_result(where, motion.outcome, motion.yes_count, motion.no_count)
         if not motion.votes:
             return
         names = [v.official_name for v in motion.votes]
@@ -395,8 +412,11 @@ class MeetingMinutesExtractor:
             self.warnings.append(f"{where}: roll call doesn't match the board: {', '.join(missing)}")
         yes = sum(v.vote == "yes" for v in motion.votes)
         no = sum(v.vote == "no" for v in motion.votes)
-        if motion.outcome in ("passed", "failed") and (yes > no) != (motion.outcome == "passed"):
-            self.warnings.append(f"{where}: recorded as {motion.outcome} but the vote was {yes}-{no}")
+        self.check_result(where, motion.outcome, yes, no)
+
+    def check_result(self, where: str, outcome: str, yes: int, no: int):
+        if outcome in ("passed", "failed") and (yes > no) != (outcome == "passed"):
+            self.warnings.append(f"{where}: recorded as {outcome} but the vote was {yes}-{no}")
 
     def categorize_motion(self, description: str) -> str:
         """Categorize a motion based on its description."""

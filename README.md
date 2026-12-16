@@ -7,7 +7,7 @@ It reads the PDF minutes the township publishes. It is not affiliated with the t
 ## What works
 
 - **Minutes parser:** reads each motion's mover, seconder, wording, outcome, dollar amount and roll-call votes, plus attendance and public comment periods. It flags anything that doesn't add up, such as an outcome that contradicts the vote.
-- **Meetings page:** the meetings on file and the PDF each came from.
+- **Meetings page:** the meetings on file. Choose one to see who attended, each motion, who voted how, and the PDF it came from. Motions where the minutes contradict themselves or leave someone out are marked.
 - **Financial page:** recent motions about money, with the amount and whether they passed.
 
 ## What doesn't work yet
@@ -30,7 +30,7 @@ It reads the PDF minutes the township publishes. It is not affiliated with the t
 
 How this was checked: the motions and votes up to October 2025 match a separate transcription in `backend/tests/fixtures/`, made by an AI agent and not fully checked by a person. For October 2025 onwards, the named votes were only compared with an automated count of the names in the PDFs.
 
-Six motions have the outcome `unknown`, because the minutes don't say what happened to them. Votes the minutes give only as totals, such as "AYES: 5, NAYS: 2", are not in the vote counts above.
+Six motions have the outcome `unknown`, because the minutes don't say what happened to them. Votes the minutes give only as totals, such as "AYES: 5, NAYS: 2", are shown on the meeting's page but are not in the vote counts above.
 
 If a motion's wording gives several dollar amounts and no total, no amount is stored.
 

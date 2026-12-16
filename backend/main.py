@@ -7,6 +7,7 @@ load_dotenv(env_path)
 
 from fastapi import FastAPI, HTTPException, BackgroundTasks, UploadFile, File, Form, Header, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel
 from typing import Optional, List
@@ -54,6 +55,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+MINUTES_DIR = Path(__file__).parent.parent / "data" / "pdfs"
 
 # API Key Authentication
 API_KEY_NAME = "X-API-Key"
@@ -226,6 +229,27 @@ def get_meetings(township_id: int, limit: int = 50):
     return [dict_from_row(r) for r in rows]
 
 
+def minutes_file(pdf_source: Optional[str]) -> Optional[Path]:
+    """The stored PDF of a meeting's minutes, or None if it isn't in data/pdfs."""
+    if not pdf_source:
+        return None
+    path = MINUTES_DIR / Path(pdf_source).name
+    return path if path.is_file() else None
+
+
+@app.get("/api/meetings/{meeting_id}/pdf")
+def get_meeting_pdf(meeting_id: int):
+    """The PDF of the minutes a meeting was read from."""
+    conn = get_connection()
+    meeting = conn.execute("SELECT pdf_source FROM meetings WHERE id = ?", (meeting_id,)).fetchone()
+    conn.close()
+    path = minutes_file(meeting["pdf_source"]) if meeting else None
+    if path is None:
+        raise HTTPException(status_code=404, detail="Minutes PDF not found")
+    return FileResponse(path, media_type="application/pdf", filename=path.name,
+                        content_disposition_type="inline")
+
+
 @app.get("/api/meetings/{meeting_id}")
 def get_meeting(meeting_id: int):
     """Get a single meeting with details."""
@@ -241,6 +265,7 @@ def get_meeting(meeting_id: int):
         FROM attendance a
         JOIN officials o ON a.official_id = o.id
         WHERE a.meeting_id = ?
+        ORDER BY CASE o.role WHEN 'supervisor' THEN 1 WHEN 'clerk' THEN 2 WHEN 'treasurer' THEN 3 ELSE 4 END, o.name
     """, (meeting_id,)).fetchall()
 
     # Get motions
@@ -255,6 +280,17 @@ def get_meeting(meeting_id: int):
         ORDER BY m.motion_number
     """, (meeting_id,)).fetchall()
 
+    votes = {}
+    for vote in conn.execute("""
+        SELECT v.motion_id, v.vote, o.name
+        FROM votes v
+        JOIN motions m ON v.motion_id = m.id
+        JOIN officials o ON v.official_id = o.id
+        WHERE m.meeting_id = ?
+        ORDER BY o.name
+    """, (meeting_id,)):
+        votes.setdefault(vote["motion_id"], []).append({"name": vote["name"], "vote": vote["vote"]})
+
     # Get public comments
     comments = conn.execute("""
         SELECT * FROM public_comments WHERE meeting_id = ?
@@ -263,9 +299,9 @@ def get_meeting(meeting_id: int):
     conn.close()
 
     return {
-        "meeting": dict_from_row(meeting),
+        "meeting": {**dict_from_row(meeting), "pdf_available": minutes_file(meeting["pdf_source"]) is not None},
         "attendance": [dict_from_row(a) for a in attendance],
-        "motions": [dict_from_row(m) for m in motions],
+        "motions": [{**dict_from_row(m), "votes": votes.get(m["id"], [])} for m in motions],
         "public_comments": [dict_from_row(c) for c in comments]
     }
 
@@ -308,7 +344,7 @@ def get_financial_motions(township_id: int, limit: int = 50):
     conn = get_connection()
     rows = conn.execute("""
         SELECT m.id, m.description, m.outcome, m.vote_type, m.financial_amount,
-               m.category, mt.meeting_date,
+               m.category, mt.meeting_date, mt.meeting_type,
                mover.name as mover_name,
                seconder.name as seconder_name
         FROM motions m
