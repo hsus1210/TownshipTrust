@@ -156,14 +156,14 @@ export default function Constitutional() {
     )
   }
 
-  const scores = summary || {
-    overall_score: 100,
-    first_amendment_score: 100,
-    second_amendment_score: 100,
-    property_rights_score: 100,
-    due_process_score: 100,
-    risk_counts: { none: 0, low: 0, moderate: 0, high: 0, critical: 0 },
+  // The API reports scores of 100 when nothing has been analyzed, so only show
+  // scores once at least one analysis exists.
+  const analyzed = Object.values(summary?.risk_counts || {}).some(v => v > 0)
+  if (!analyzed) {
+    return <p className="text-center text-slate-500 py-16">No ordinances have been analyzed yet.</p>
   }
+
+  const scores = summary
 
   const highRiskItems = highRiskData?.items || []
 

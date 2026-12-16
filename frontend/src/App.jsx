@@ -1,21 +1,17 @@
 import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom'
-import { LayoutDashboard, DollarSign, Users, MessageSquare, GitCompare, ScrollText, Scale } from 'lucide-react'
+import { LayoutDashboard, DollarSign, Users, ScrollText } from 'lucide-react'
 import Overview from './pages/Overview'
 import Financial from './pages/Financial'
 import Meetings from './pages/Meetings'
-import Engagement from './pages/Engagement'
-import Comparison from './pages/Comparison'
 import Ordinances from './pages/Ordinances'
-import Constitutional from './pages/Constitutional'
 
+// The Constitutional, Engagement and Comparison pages are hidden because there is
+// no real data behind them yet. Their files are still in ./pages.
 const navItems = [
   { path: '/', label: 'Overview', icon: LayoutDashboard },
   { path: '/financial', label: 'Financial', icon: DollarSign },
   { path: '/meetings', label: 'Meetings', icon: Users },
   { path: '/ordinances', label: 'Ordinances', icon: ScrollText },
-  { path: '/constitutional', label: 'Constitutional', icon: Scale },
-  { path: '/engagement', label: 'Engagement', icon: MessageSquare },
-  { path: '/comparison', label: 'Comparison', icon: GitCompare },
 ]
 
 function Sidebar() {
@@ -64,9 +60,6 @@ function App() {
             <Route path="/financial" element={<Financial />} />
             <Route path="/meetings" element={<Meetings />} />
             <Route path="/ordinances" element={<Ordinances />} />
-            <Route path="/constitutional" element={<Constitutional />} />
-            <Route path="/engagement" element={<Engagement />} />
-            <Route path="/comparison" element={<Comparison />} />
           </Routes>
         </main>
       </div>

@@ -1,11 +1,9 @@
 import { MessageSquare, Clock, CheckCircle, AlertTriangle } from 'lucide-react'
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, FunnelChart, Funnel, LabelList, Cell
+  Tooltip, ResponsiveContainer, FunnelChart, Funnel, LabelList, Cell
 } from 'recharts'
 import Card from '../components/Card'
-import TrustGauge from '../components/TrustGauge'
-import { useDashboard, useIssues, useScoreBreakdown } from '../hooks/useApi'
+import { useDashboard, useIssues } from '../hooks/useApi'
 
 function IssueFunnel({ data }) {
   const funnelData = [
@@ -91,7 +89,6 @@ function IssuesList({ issues }) {
 export default function Engagement() {
   const { data: dashboard, loading } = useDashboard()
   const { data: issues } = useIssues()
-  const { data: scoreData } = useScoreBreakdown()
 
   if (loading) {
     return (
@@ -109,28 +106,12 @@ export default function Engagement() {
 
   const resolutionRate = stats.total > 0 ? Math.round((stats.resolved / stats.total) * 100) : 0
 
-  // Get score breakdown from API or use defaults
-  const scoreBreakdown = scoreData?.responsiveness?.components || {
-    resolution_rate: 50,
-    resolution_time: 50,
-    comment_engagement: 50,
-    followup_completion: 50,
-  }
-
-  // Response time distribution
-  const responseTimeData = [
-    { range: '< 7 days', count: 5 },
-    { range: '7-14 days', count: 3 },
-    { range: '14-30 days', count: 2 },
-    { range: '> 30 days', count: 1 },
-  ]
-
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-slate-800">Citizen Engagement</h2>
         <p className="text-slate-500 mt-1">
-          Issue resolution, response times, and public comment engagement
+          Issue tracking and resolution
         </p>
       </div>
 
@@ -181,95 +162,9 @@ export default function Engagement() {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-6">
-        {/* Main Score */}
-        <Card title="Responsiveness Score" className="col-span-1">
-          <div className="flex flex-col items-center py-4">
-            <TrustGauge
-              score={dashboard?.responsiveness_score || 0}
-              label="Responsiveness"
-              size="large"
-            />
-            <p className="text-sm text-slate-500 mt-4 text-center">
-              Weight: 30% of overall trust score
-            </p>
-          </div>
-        </Card>
-
-        {/* Score Breakdown */}
-        <Card title="Score Components" className="col-span-2">
-          <div className="space-y-4">
-            <div>
-              <div className="flex justify-between mb-1">
-                <span className="text-sm text-slate-600">Issue Resolution Rate</span>
-                <span className="text-sm font-medium">{scoreBreakdown.resolution_rate}%</span>
-              </div>
-              <div className="w-full bg-slate-200 rounded-full h-2">
-                <div
-                  className="bg-green-500 h-2 rounded-full"
-                  style={{ width: `${scoreBreakdown.resolution_rate}%` }}
-                />
-              </div>
-            </div>
-            <div>
-              <div className="flex justify-between mb-1">
-                <span className="text-sm text-slate-600">Average Resolution Time</span>
-                <span className="text-sm font-medium">{scoreBreakdown.resolution_time}%</span>
-              </div>
-              <div className="w-full bg-slate-200 rounded-full h-2">
-                <div
-                  className="bg-blue-500 h-2 rounded-full"
-                  style={{ width: `${scoreBreakdown.resolution_time}%` }}
-                />
-              </div>
-            </div>
-            <div>
-              <div className="flex justify-between mb-1">
-                <span className="text-sm text-slate-600">Public Comment Engagement</span>
-                <span className="text-sm font-medium">{scoreBreakdown.comment_engagement}%</span>
-              </div>
-              <div className="w-full bg-slate-200 rounded-full h-2">
-                <div
-                  className="bg-amber-500 h-2 rounded-full"
-                  style={{ width: `${scoreBreakdown.comment_engagement}%` }}
-                />
-              </div>
-            </div>
-            <div>
-              <div className="flex justify-between mb-1">
-                <span className="text-sm text-slate-600">Follow-up Completion</span>
-                <span className="text-sm font-medium">{scoreBreakdown.followup_completion}%</span>
-              </div>
-              <div className="w-full bg-slate-200 rounded-full h-2">
-                <div
-                  className="bg-purple-500 h-2 rounded-full"
-                  style={{ width: `${scoreBreakdown.followup_completion}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-2 gap-6">
-        {/* Issue Funnel */}
-        <Card title="Issue Resolution Funnel">
-          <IssueFunnel data={stats} />
-        </Card>
-
-        {/* Response Time */}
-        <Card title="Response Time Distribution">
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={responseTimeData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="range" stroke="#64748b" fontSize={12} />
-              <YAxis stroke="#64748b" fontSize={12} />
-              <Tooltip />
-              <Bar dataKey="count" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </Card>
-      </div>
+      <Card title="Issue Resolution Funnel">
+        <IssueFunnel data={stats} />
+      </Card>
 
       {/* Issues List */}
       <Card title="Tracked Issues">

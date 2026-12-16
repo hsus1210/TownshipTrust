@@ -33,17 +33,11 @@ export default function Overview() {
     )
   }
 
-  const stats = dashboard || {
-    overall_score: 0,
-    financial_score: 0,
-    meeting_score: 0,
-    responsiveness_score: 0,
-    total_meetings: 0,
-    total_motions: 0,
-    total_issues: 0,
-    issues_resolved: 0,
-    recent_meetings: [],
+  if (!dashboard) {
+    return <p className="text-center text-slate-500 py-16">Could not load township data.</p>
   }
+
+  const stats = dashboard
 
   return (
     <div className="space-y-6">
@@ -60,9 +54,9 @@ export default function Overview() {
       <Card title="Trust Scores">
         <div className="grid grid-cols-4 gap-8">
           <TrustGauge score={stats.overall_score} label="Overall Trust" size="large" />
-          <TrustGauge score={stats.financial_score} label="Financial (30%)" size="medium" />
-          <TrustGauge score={stats.meeting_score} label="Meetings (40%)" size="medium" />
-          <TrustGauge score={stats.responsiveness_score} label="Responsiveness (30%)" size="medium" />
+          <TrustGauge score={stats.financial_score} label="Financial (25%)" size="medium" />
+          <TrustGauge score={stats.meeting_score} label="Meetings (35%)" size="medium" />
+          <TrustGauge score={stats.responsiveness_score} label="Responsiveness (25%)" size="medium" />
         </div>
       </Card>
 

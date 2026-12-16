@@ -1,0 +1,1815 @@
+{
+ "about": "Motions and votes transcribed from Flushing Township board minutes, for testing the parser. Transcribed by an AI agent reading the PDF text in December 2026 and cross-checked against a separate regex parse; not yet checked by a person. 'votes' is filled only where the minutes print a roll call for that motion. 'page' and 'text_starts' locate each motion in the PDF. outcome is one of: passed, failed, withdrawn, superseded.",
+ "minutes": [
+  {
+   "pdf": "231012m.pdf",
+   "meeting_date": "2023-10-12",
+   "motions": [
+    {
+     "number": 1,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to adopt the Regular Board Meeting agenda for October 12, 2023. THE MO",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 2,
+     "page": 1,
+     "text_starts": "WILLETTE MOVED, supported by Clerk Meinburg to approve the September 14TH, 2023 minutes. THE MOTION CARRIED UN",
+     "mover": "Willette",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 3,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve the payment of bills as presented. Trustee Minarik asked wh",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Willette": "yes"
+     }
+    },
+    {
+     "number": 4,
+     "page": 16,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve RESOLUTION NO. 23-14 A RESOLUTION PURSUANT TO MCL 41.72 (1)",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Willette": "yes"
+     }
+    },
+    {
+     "number": 5,
+     "page": 16,
+     "text_starts": "MEINBURG MOVED, supported by Trustee Willette to approve hiring Rob Gavin as bond counsel and Bendzinski and A",
+     "mover": "Meinburg",
+     "seconder": "Willette",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Willette": "yes"
+     }
+    },
+    {
+     "number": 6,
+     "page": 17,
+     "text_starts": "PECK MOVED, supported by Trustee Willette to replace the drinking fountain at township hall using Staleys at $",
+     "mover": "Peck",
+     "seconder": "Willette",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Willette": "yes"
+     }
+    },
+    {
+     "number": 7,
+     "page": 17,
+     "text_starts": "WILLETTE MOVED, supported by Trustee Bain to approve the Quarterly Budget ending September 30th, 2023 Supervis",
+     "mover": "Willette",
+     "seconder": "Bain",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Willette": "yes"
+     }
+    },
+    {
+     "number": 8,
+     "page": 18,
+     "text_starts": "PECK MOVED, supported by Trustee Bain to adopted RESOLUTION NO. 23- 16 OPPOSITION TO LEGISTLATION TO PREEMPT L",
+     "mover": "Peck",
+     "seconder": "Bain",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Willette": "yes"
+     }
+    },
+    {
+     "number": 9,
+     "page": 18,
+     "text_starts": "PECK MOVED, supported by Trustee Upleger to raise solid waste pickup charge by $50 a year per parcel. ACTION O",
+     "mover": "Peck",
+     "seconder": "Upleger",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "no",
+      "Upleger": "yes",
+      "Willette": "yes"
+     }
+    },
+    {
+     "number": 10,
+     "page": 19,
+     "text_starts": "Bain, moved, supported by and Trustee Minarik to adjourn the meeting at 9:16 P.M. THE MOTION CARRIED UNANIMOUS",
+     "mover": "Bain",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    }
+   ]
+  },
+  {
+   "pdf": "250114m.pdf",
+   "meeting_date": "2025-01-14",
+   "motions": [
+    {
+     "number": 1,
+     "page": 1,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve Amended January 14th Agenda. (By removing item #3 and c",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 2,
+     "page": 1,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve December 12th, 2024 minutes as presented. THE MOTION CA",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 3,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve the payment of bills as presented. After some discussion th",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 4,
+     "page": 2,
+     "text_starts": "PECK MOTIONED, supported by Clerk Meinburg to adopt Resolution 25- 01 for the Budget of Fiscal Year 2025-2026 ",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 5,
+     "page": 2,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve Accounts Receivable Policy as presented. THE MOTION ",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 6,
+     "page": 3,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve Publishing and Posting Policy as presented. After so",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 7,
+     "page": 3,
+     "text_starts": "PECK MOTIONED, supported by Clerk Meinburg to approve one year contract with Amanda Odette as Charter Township",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "no",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 8,
+     "page": 3,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve Agenda Policy order of importance as presented. Afte",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "superseded",
+     "roll_call": false,
+     "votes": {},
+     "note": "Replaced by an amended version, recorded as the next motion."
+    },
+    {
+     "number": 9,
+     "page": 3,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to Amend previous motion as follows: Approve Agenda Policy orde",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 10,
+     "page": 4,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve Road Improvement Plans for: ROAD GCRC TOWNSHIP TOTAL",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 11,
+     "page": 4,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve Quarterly Budget Ending December 2024 as presented. ",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 12,
+     "page": 6,
+     "text_starts": "BAIN MOVED, supported by Trustee Minarik to adjourn the meeting at 7:40 P.M. ___________________________ _____",
+     "mover": "Bain",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    }
+   ]
+  },
+  {
+   "pdf": "250211m.pdf",
+   "meeting_date": "2025-02-11",
+   "motions": [
+    {
+     "number": 1,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Trustee Bain to appoint Clerk Meinburg as Chair for Township Board Meeting for 2-11-2",
+     "mover": "Peck",
+     "seconder": "Bain",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 2,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Trustee Eichorn to approve February 11TH, 2025 Agenda. THE MOTION CARRIED. APPROVAL O",
+     "mover": "Peck",
+     "seconder": "Eichorn",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 3,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Trustee Minarik to approve January 14th, 2025 minutes as presented. THE MOTION CARRIE",
+     "mover": "Peck",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 4,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Trustee Bain to approve the payment of bills as presented. After some discussion the ",
+     "mover": "Peck",
+     "seconder": "Bain",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "absent",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "absent",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 5,
+     "page": 2,
+     "text_starts": "BAIN MOTIONED, supported by Trustee Eichorn to approve the appointments of Chris Czyzio, Kyle Raup, Bill Mills",
+     "mover": "Bain",
+     "seconder": "Eichorn",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "absent",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "absent",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 6,
+     "page": 2,
+     "text_starts": "PECK MOTIONED, supported by Trustee Minarik to approve 25-02 A RESOLUTION FOR FLUSHING TOWNSHIP POVERTY TAX EX",
+     "mover": "Peck",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "absent",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "absent",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 7,
+     "page": 3,
+     "text_starts": "MINARIK MOTIONED, supported by Trustee Eichorn to adopt Township Administration Policy as presented. After som",
+     "mover": "Minarik",
+     "seconder": "Eichorn",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "absent",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "absent",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 8,
+     "page": 3,
+     "text_starts": "PECK MOTIONED, supported by Trustee Bain to adopt Township Board Meeting Policy After some discussion the foll",
+     "mover": "Peck",
+     "seconder": "Bain",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "absent",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "absent",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 9,
+     "page": 5,
+     "text_starts": "BAIN MOVED, supported by Trustee Minarik to adjourn the meeting at 6:25 P.M. ___________________________ _____",
+     "mover": "Bain",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    }
+   ]
+  },
+  {
+   "pdf": "250311m.pdf",
+   "meeting_date": "2025-03-11",
+   "motions": [
+    {
+     "number": 1,
+     "page": 1,
+     "text_starts": "BAIN MOVED, supported by Treasurer Peck to approve MARCH 11th Agenda. THE MOTION CARRIED APPROVAL OF PREVIOUS ",
+     "mover": "Bain",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 2,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve FEBRUARY 11th, 2025 minutes as presented. THE MOTION CARRIE",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 3,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve the payment of bills correcting typo of snowmobile to snowb",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 4,
+     "page": 2,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve renewal of employee medical insurance through Bois I",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 5,
+     "page": 2,
+     "text_starts": "BAIN MOTIONED, supported by Clerk Meinburg to approve Rowe Professional Services Proposal of $42,000 for the K",
+     "mover": "Bain",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 6,
+     "page": 3,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve Calcium Chloride proposal from Genesee County Road C",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 7,
+     "page": 3,
+     "text_starts": "PECK MOTIONED, supported by Clerk Meinburg to adopt Budget Amendments for year ending March 31st, 2025. After ",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 8,
+     "page": 3,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve renewal for Michigan Municipal Risk Management Autho",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 9,
+     "page": 4,
+     "text_starts": "PECK MOTIONED, supported by Trustee Minarik to approve prescribed burn at Flushing Township Nature Park by Pla",
+     "mover": "Peck",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 10,
+     "page": 4,
+     "text_starts": "PECK MOTIONED, supported by Trustee Bain to approve Genesee County Road Commission Extended Mowing Program for",
+     "mover": "Peck",
+     "seconder": "Bain",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 11,
+     "page": 5,
+     "text_starts": "BAIN MOVED, supported by Trustee Minarik to adjourn the meeting at 7:10 P.M. ___________________________ _____",
+     "mover": "Bain",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    }
+   ]
+  },
+  {
+   "pdf": "250408m.pdf",
+   "meeting_date": "2025-04-08",
+   "motions": [
+    {
+     "number": 1,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve APRIL 8th Agenda. THE MOTION CARRIED APPROVAL OF PREVIOUS M",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 2,
+     "page": 1,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve MARCH 11th, 2025 minutes as presented. THE MOTION CARRI",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 3,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve the payment of bills as presented. After little discussion ",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 4,
+     "page": 2,
+     "text_starts": "MEINBURG MOTIONED, supported by Trustee Bain to approve the GENESEE COUNTY ROAD COMMISSION LOCAL ROAD AGREEMEN",
+     "mover": "Meinburg",
+     "seconder": "Bain",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 5,
+     "page": 3,
+     "text_starts": "EICHORN MOTIONED, supported by Trustee Bain to approve Lawn Care bid from Elite Lawn Care for $140 for service",
+     "mover": "Eichorn",
+     "seconder": "Bain",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 6,
+     "page": 3,
+     "text_starts": "PECK MOTIONED, supported by Clerk Meinburg to approve policy for electric sign. After some discussion. ALL IN ",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 7,
+     "page": 3,
+     "text_starts": "PECK MOTIONED, supported by Trustee Upleger to approve Building Official pay for Rob Kehoe to $32,640 per year",
+     "mover": "Peck",
+     "seconder": "Upleger",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 8,
+     "page": 5,
+     "text_starts": "BAIN MOVED, supported by Trustee Minarik to adjourn the meeting at 7:36 P.M. ___________________________ _____",
+     "mover": "Bain",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    }
+   ]
+  },
+  {
+   "pdf": "250513m.pdf",
+   "meeting_date": "2025-05-13",
+   "motions": [
+    {
+     "number": 1,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Trustee Bain to approve MAY 13th Agenda. THE MOTION CARRIED UNANIMOUSLY. APPROVAL OF ",
+     "mover": "Peck",
+     "seconder": "Bain",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 2,
+     "page": 1,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve APRIL 8th, 2025 minutes as presented. THE MOTION CARRIE",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 3,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve the payment of bills as presented. After little discussion ",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 4,
+     "page": 2,
+     "text_starts": "PECK MOTIONED, supported by Clerk Meinburg to approve proposed building renovation by H2A for the interior off",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "no",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 5,
+     "page": 3,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve the GENESEE COUNTY ROAD COMMISSION LOCAL ROAD AGREEM",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 6,
+     "page": 3,
+     "text_starts": "EICHORN MOTIONED, supported by Trustee Bain to postpone discussion on a quick claim deed between Township of F",
+     "mover": "Eichorn",
+     "seconder": "Bain",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 7,
+     "page": 3,
+     "text_starts": "MEINBURG MOTIONED, supported by Trustee Peck to approve services from Municode/Civic Plus at the cost of $5,17",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 8,
+     "page": 4,
+     "text_starts": "PECK MOTIONED, supported by Trustee Peck to approve purchase a 2025 Ford Police Interceptor per the state cont",
+     "mover": "Peck",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     },
+     "note": "The minutes name Peck as both mover and seconder."
+    },
+    {
+     "number": 9,
+     "page": 4,
+     "text_starts": "BAIN MOTIONED, supported by Trustee Eichorn to approve bid from SP POWELL’S SAND AND SOIL, LLC for the amount ",
+     "mover": "Bain",
+     "seconder": "Eichorn",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 10,
+     "page": 6,
+     "text_starts": "BAIN MOVED, supported by Trustee Minarik to adjourn the meeting at 7:42 P.M. ___________________________ _____",
+     "mover": "Bain",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    }
+   ]
+  },
+  {
+   "pdf": "250610m.pdf",
+   "meeting_date": "2025-06-10",
+   "motions": [
+    {
+     "number": 1,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve JUNE 10th amended Agenda, by adding item 5 under new busine",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 2,
+     "page": 1,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve MAY 13th, 2025 minutes as presented. THE MOTION CARRIED",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 3,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve the payment of bills as presented. After little discussion.",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "absent"
+     }
+    },
+    {
+     "number": 4,
+     "page": 2,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve Flushing Library quit claim deed. 6:07 P.M. Trustee Eichorn",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 5,
+     "page": 2,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve appointment of Tom Nichols (currently serving on ZBA",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 6,
+     "page": 3,
+     "text_starts": "PECK MOTIONED, supported by Clerk Meinburg to approve First Reading and possible motion on Chapter 36 Article ",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "failed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "no",
+      "Minarik": "no",
+      "Upleger": "no",
+      "Eichorn": "no"
+     }
+    },
+    {
+     "number": 7,
+     "page": 3,
+     "text_starts": "MEINBURG MOTIONED, supported by Trustee Minarik to approve Resolution 25-05 amending Consumers Power lighting ",
+     "mover": "Meinburg",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 8,
+     "page": 3,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve Bond proposal recommendation for private placement r",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 9,
+     "page": 4,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve repairs to septic system and pumps by Goyette for th",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 10,
+     "page": 5,
+     "text_starts": "BAIN MOVED, supported by Trustee Minarik to adjourn the meeting at 7:46 P.M. ___________________________ _____",
+     "mover": "Bain",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    }
+   ]
+  },
+  {
+   "pdf": "250715m.pdf",
+   "meeting_date": "2025-07-15",
+   "motions": [
+    {
+     "number": 1,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve JULY 8th July 15, 2025 Agenda. Amending, by adding Item CHA",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 2,
+     "page": 1,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve JUNE 10th, 2025 minutes as presented. THE MOTION CARRIE",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 3,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve the payment of bills as presented. After some discussion th",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 4,
+     "page": 4,
+     "text_starts": "PECK MOVED, supported by Trustee Bain to approve moving forward on bids by H2A architects, amending typographi",
+     "mover": "Peck",
+     "seconder": "Bain",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "no",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 5,
+     "page": 8,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve Resolution 25-06 A RESOLUTION PURSUANT TO MCL 41.725 AN",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 6,
+     "page": 8,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve CHARTER TOWNSHIP OF FLUSHING COUNTY OF GENESEE STATE OF",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 7,
+     "page": 9,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve MERS UNIFORM 457 SUPPLEMENTAL RETIREMENT PROGRAM RESOLU",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "withdrawn",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 8,
+     "page": 9,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve MERS UNIFORM 457 SUPPLEMENTAL RETIREMENT PROGRAM RESOLU",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 9,
+     "page": 9,
+     "text_starts": "BAIN MOVED, supported by Trustee Minarik to approve RESOLUTION 25-08 ESTABLISHING AUTHORIZED SIGNATORIES FOR M",
+     "mover": "Bain",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 10,
+     "page": 9,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve RESOLUTION 25-07, A RESOLUTION TO ALLOW BIKES ON THE BR",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 11,
+     "page": 10,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve motion on User Fees changing New Building Construction/",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 12,
+     "page": 10,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve motion to approve Quarterly Budget Ending June 2025. AC",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 13,
+     "page": 12,
+     "text_starts": "BAIN MOVED, supported by Trustee Minarik to adjourn the meeting at 8:58 P.M. ___________________________ _____",
+     "mover": "Bain",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    }
+   ]
+  },
+  {
+   "pdf": "250812m.pdf",
+   "meeting_date": "2025-08-12",
+   "motions": [
+    {
+     "number": 1,
+     "page": 1,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve AUGUST 12th, 2025 Agenda. THE MOTION CARRIED APPROVAL O",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 2,
+     "page": 1,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve July 15th, 2025 minutes as presented. THE MOTION CARRIE",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 3,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve the payment of bills as presented. Much discussion was made",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "failed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "no",
+      "Minarik": "no",
+      "Upleger": "no",
+      "Eichorn": "no"
+     }
+    },
+    {
+     "number": 4,
+     "page": 2,
+     "text_starts": "UPLEGER MOVED, supported by Trustee Bain to approve the bills removing the bill for Elite. ACTION ON MOTION RO",
+     "mover": "Upleger",
+     "seconder": "Bain",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 5,
+     "page": 3,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve the FIRST READING on ORDINANCE NO. 2025 – 02, AN ORDINA",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 6,
+     "page": 3,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve RESOLUTION 25 – 11 A RESOLUTION AUTHORIZING FLUSHING TOWNSH",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 7,
+     "page": 5,
+     "text_starts": "BAIN MOVED, supported by Trustee Minarik to adjourn the meeting at 7:17P.M. ___________________________ ______",
+     "mover": "Bain",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    }
+   ]
+  },
+  {
+   "pdf": "250909m.pdf",
+   "meeting_date": "2025-09-09",
+   "motions": [
+    {
+     "number": 1,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve SEPTEMBER 9th Agenda. THE MOTION CARRIED APPROVAL OF PREVIO",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 2,
+     "page": 1,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve AUGUST 12th, 2025 minutes as presented. THE MOTION CARR",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 3,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve the payment of bills as presented. ACTION ON MOTION ROLL CA",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 4,
+     "page": 2,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve SECOND READING on ORDINANCE NO. 2025-02, AN ORDINANC",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 5,
+     "page": 8,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve RESOLUTION 25-13, A RESOLUTION REGARDING MILLAGE LEV",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 6,
+     "page": 8,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve Budget Amendments as presented. After no further dis",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 7,
+     "page": 10,
+     "text_starts": "BAIN MOVED, supported by Trustee Minarik to adjourn the meeting at 7:47 P.M. ___________________________ _____",
+     "mover": "Bain",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    }
+   ]
+  },
+  {
+   "pdf": "251014draft-minutes.pdf",
+   "meeting_date": "2025-10-14",
+   "motions": [
+    {
+     "number": 1,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve OCTOBER 14th Agenda removing Item #7. THE MOTION CARRIED AP",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 2,
+     "page": 1,
+     "text_starts": "MEINBURG MOVED, supported by Treasurer Peck to approve SEPTEMBER 9th, 2025 minutes as corrected. THE MOTION CA",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    },
+    {
+     "number": 3,
+     "page": 1,
+     "text_starts": "PECK MOVED, supported by Clerk Meinburg to approve the payment of bills as presented. After little discussion ",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 4,
+     "page": 2,
+     "text_starts": "PECK MOTIONED, supported by Clerk Meinburg to approve RESOLUTION 25-12 A RESOLUTION PURSUANT TO MCL 41.724(1) ",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "failed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "no",
+      "Meinburg": "no",
+      "Peck": "no",
+      "Bain": "no",
+      "Minarik": "no",
+      "Upleger": "no",
+      "Eichorn": "no"
+     }
+    },
+    {
+     "number": 5,
+     "page": 3,
+     "text_starts": "PECK MOTIONED, supported by Clerk Meinburg to approve Melissa Fitch and Kevin MacDermaid appointments for ZBA.",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 6,
+     "page": 3,
+     "text_starts": "PECK MOTIONED, supported by Clerk Meinburg to approve Case Construction bid of 320,654.00 as presented. After ",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 7,
+     "page": 4,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve the Construction contingency $32,065.40 plan as pres",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "no",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 8,
+     "page": 4,
+     "text_starts": "PECK MOTIONED, supported by Clerk Meinburg to approve Alternate #1 $66,599.00 for the Lobby as presented. Afte",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "failed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "no",
+      "Minarik": "no",
+      "Upleger": "no",
+      "Eichorn": "no"
+     }
+    },
+    {
+     "number": 9,
+     "page": 4,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve Alternate #2 $19,634 for Ballistics as presented. Af",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 10,
+     "page": 5,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve Alternate #3 $12,090 for Material Upgrade as present",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "no"
+     }
+    },
+    {
+     "number": 11,
+     "page": 5,
+     "text_starts": "PECK MOTIONED, supported by Clerk Meinburg to approve Alternate #4 $4,691 for the Sound Improvements as presen",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "no",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 12,
+     "page": 5,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve Alternate #5 $5,995 for the Auto Door assist as pres",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 13,
+     "page": 6,
+     "text_starts": "MEINBURG MOTIONED, supported by Trustee Bain to approve Library agreement with the City of Flushing. After no ",
+     "mover": "Meinburg",
+     "seconder": "Bain",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 14,
+     "page": 6,
+     "text_starts": "MEINBURG MOTIONED, supported by Treasurer Peck to approve bills for new library. After no more discussion the ",
+     "mover": "Meinburg",
+     "seconder": "Peck",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 15,
+     "page": 6,
+     "text_starts": "PECK MOTIONED, supported by Clerk Meinburg to approve both Quarterly Budgets ending in June and September as p",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 16,
+     "page": 7,
+     "text_starts": "PECK MOTIONED, supported by Clerk Meinburg to approve Chief VanAlstine’s Contract. After no further discussion",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 17,
+     "page": 7,
+     "text_starts": "PECK MOTIONED, supported by Clerk Meinburg to approve a revised Zoning Map for Charter Township of Flushing. A",
+     "mover": "Peck",
+     "seconder": "Meinburg",
+     "outcome": "passed",
+     "roll_call": true,
+     "votes": {
+      "Thorsby": "yes",
+      "Meinburg": "yes",
+      "Peck": "yes",
+      "Bain": "yes",
+      "Minarik": "yes",
+      "Upleger": "yes",
+      "Eichorn": "yes"
+     }
+    },
+    {
+     "number": 18,
+     "page": 9,
+     "text_starts": "BAIN MOVED, supported by Trustee Minarik to adjourn the meeting at 7:50 P.M. ___________________________ _____",
+     "mover": "Bain",
+     "seconder": "Minarik",
+     "outcome": "passed",
+     "roll_call": false,
+     "votes": {}
+    }
+   ]
+  }
+ ]
+}

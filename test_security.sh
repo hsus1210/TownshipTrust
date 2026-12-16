@@ -3,7 +3,16 @@
 # Security Testing Script for Township Trust Tool
 # Tests all implemented security fixes
 
-API_KEY="34OO4gf3d2kOWnanE_MljjsT_peEZiiapiavePgzGqc"
+# The key is read from the environment or the project's .env file.
+# Never write it in this script: the script is committed to git.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -z "$API_KEY" ] && [ -f "$SCRIPT_DIR/.env" ]; then
+    API_KEY="$(sed -n 's/^API_KEY=//p' "$SCRIPT_DIR/.env" | head -n 1 | tr -d '"\r')"
+fi
+if [ -z "$API_KEY" ]; then
+    echo "API_KEY is not set. Add it to .env or export it, then run this again." >&2
+    exit 1
+fi
 BASE_URL="http://localhost:8000"
 
 echo "=========================================="
