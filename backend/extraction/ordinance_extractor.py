@@ -296,14 +296,14 @@ def process_all_ordinance_pdfs(directory: str = None, township_id: int = 1) -> d
     Process all ordinance PDFs in a directory.
 
     Args:
-        directory: Directory containing PDFs (defaults to data/pdfs)
+        directory: Directory containing PDFs (defaults to data/ordinances, where uploads are saved)
         township_id: Township ID
 
     Returns:
         Dict with processing results
     """
     if directory is None:
-        directory = Path(__file__).parent.parent.parent / "data" / "pdfs"
+        directory = Path(__file__).parent.parent.parent / "data" / "ordinances"
     else:
         directory = Path(directory)
 
@@ -313,25 +313,16 @@ def process_all_ordinance_pdfs(directory: str = None, township_id: int = 1) -> d
         "ordinances": []
     }
 
-    # Look for ordinance-like PDFs
-    for pdf_path in directory.glob("*.pdf"):
-        filename = pdf_path.name.lower()
-
-        # Skip meeting minutes (pattern: YYMMDDM.pdf)
-        if re.match(r'\d{6}[ms]\.pdf', filename):
-            continue
-
-        # Process if it looks like an ordinance
-        if "ordinance" in filename or "ord" in filename:
-            try:
-                ord_id = process_ordinance_pdf(str(pdf_path), township_id)
-                results["processed"] += 1
-                results["ordinances"].append({
-                    "id": ord_id,
-                    "filename": pdf_path.name
-                })
-            except Exception as e:
-                results["errors"].append(f"{pdf_path.name}: {str(e)}")
+    for pdf_path in sorted(directory.glob("*.pdf")):
+        try:
+            ord_id = process_ordinance_pdf(str(pdf_path), township_id)
+            results["processed"] += 1
+            results["ordinances"].append({
+                "id": ord_id,
+                "filename": pdf_path.name
+            })
+        except Exception as e:
+            results["errors"].append(f"{pdf_path.name}: {str(e)}")
 
     return results
 

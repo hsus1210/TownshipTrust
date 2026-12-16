@@ -76,6 +76,24 @@ class ParserTest(unittest.TestCase):
             "supported by Clerk Meinburg.\nAYES: Thorsby\nNAYS: None\nTHE MOTION CARRIED\n")
         self.assertEqual([m.outcome for m in motions], ["superseded", "passed"])
 
+    def test_outcome_wordings(self):
+        second = "supported by Treasurer Trustee Minarik to"
+        motions, warnings = self.parse(
+            f"TRUSTEE BAIN MOVED, {second} approve the sign.\nALL IN FAVOR:\nAYES: 7\nMOTION CARRIED\n"
+            f"TRUSTEE BAIN MOVED, {second} hire an architect.\nTrustee Bain asked to withdraw his previous motion.\n"
+            f"TRUSTEE BAIN MOVED, {second} approve benefits.\nAfter discussion.\n"
+            f"TRUSTEE BAIN MOVED, {second} table this item.\nTHE MOTION CARRIED\n"
+            f"TRUSTEE BAIN MOVED, {second} discuss complaints.\nDiscussion was had and no motion was made.\n")
+        self.assertEqual([m.outcome for m in motions], ["passed", "withdrawn", "tabled", "passed", "unknown"])
+        self.assertEqual(motions[-1].description, "discuss complaints")
+        self.assertEqual(warnings, ["Motion 5: no outcome found"])
+
+    def test_motion_with_no_supporter_is_flagged(self):
+        motions, warnings = self.parse("TREASURER PECK MOVED, to approve the Agenda as presented.\n")
+        self.assertEqual(motions, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("no supporter named", warnings[0])
+
     def test_contradictions_are_flagged(self):
         _, warnings = self.parse(
             "TRUSTEE BAIN MOVED, supported by Trustee Nobody to repave the lot.\n"
@@ -123,6 +141,14 @@ class LoaderTest(unittest.TestCase):
         self.assertEqual(self.load("251014draft-minutes.pdf", "251014m.pdf"), "success")
         self.assertEqual(self.load("251014draft-minutes.pdf"), "skipped")
         self.assertEqual(self.rows("SELECT pdf_source FROM meetings"), [("251014m.pdf",)])
+
+    def test_folder_load_picks_minutes_by_file_name(self):
+        wanted = ["250812m.pdf", "260113am.pdf", "260922m-special.pdf", "261208-draft-minutes.pdf"]
+        for name in wanted + ["250909p.pdf", "250909a.pdf", "260922a-special.pdf", "2023-24-adopted-budget.pdf"]:
+            (self.folder / name).touch()
+        with mock.patch.object(data_loader, "process_pdf", return_value={"status": "success"}) as process:
+            self.quietly(data_loader.process_all_pdfs, self.folder)
+        self.assertEqual([call.args[0].name for call in process.call_args_list], wanted)
 
     def test_late_arrival_and_quorum(self):
         self.load("250610m.pdf")

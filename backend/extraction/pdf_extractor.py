@@ -26,7 +26,7 @@ class Motion:
     description: str
     mover: Optional[str] = None
     seconder: Optional[str] = None
-    outcome: str = "unknown"  # 'passed', 'failed', 'withdrawn', 'superseded', 'unknown'
+    outcome: str = "unknown"  # 'passed', 'failed', 'tabled', 'withdrawn', 'superseded', 'unknown'
     vote_type: str = "voice"  # 'roll_call', 'voice', 'unanimous', 'consent'
     votes: list = field(default_factory=list)
     financial_amount: Optional[float] = None
@@ -69,9 +69,9 @@ TITLE = r'(?:Trustee|Clerk|Treasurer|Supervisor)'
 
 
 def clean_time(value: str) -> str:
-    """Normalize a time to the form '7:40 PM'."""
-    digits, half = re.match(r'(\d{1,2}:\d{2})\s*([AP])', value, re.IGNORECASE).groups()
-    return f"{digits} {half.upper()}M"
+    """Normalize a time to the form '7:40 PM', or '7:40' if AM or PM wasn't given."""
+    digits, half = re.match(r'(\d{1,2}:\d{2})\s*([AP])?', value, re.IGNORECASE).groups()
+    return f"{digits} {half.upper()}M" if half else digits
 
 
 class MeetingMinutesExtractor:
@@ -95,6 +95,7 @@ class MeetingMinutesExtractor:
         "Meinburg": "Wendy D. Meinburg",
         "Peck": "Terry A. Peck",
         "Bain": "William Bain",
+        "Bail": "William Bain",  # Typo in minutes
         "Minarik": "Linda Minarik",
         "Minark": "Linda Minarik",  # Common typo in minutes
         "Upleger": "Joshua Upleger",
@@ -103,27 +104,30 @@ class MeetingMinutesExtractor:
         "Wilette": "Sharilynn K. Willette",  # Typo in minutes
     }
     _BY_SURNAME = {short.lower(): full for short, full in SHORT_NAMES.items()}
+    # The minutes sometimes give only the office: "supported by Treasurer to approve"
+    _BY_SURNAME.update({office: full for full, (office, _) in OFFICIALS.items() if office != "trustee"})
 
     MOTION_PATTERN = re.compile(
-        rf"\b([A-Z][A-Z'-]+),?\s+(?:MOVED|MOTIONED),?\s+(?:supported|seconded)\s+by\s+"
-        rf"(?:and\s+)?(?:{TITLE}\s+)?([A-Z][A-Z'-]+)\s+to\s+",
+        rf"\b(?:{TITLE}\s+)?([A-Z][A-Z'-]+),?\s+(?:MOVED|MOTIONED),?\s+(?:supported|seconded)\s+by\s+"
+        rf"(?:and\s+)?(?:{TITLE}\s+)*([A-Z][A-Z'-]+)\s+to\s+",
         re.IGNORECASE
     )
 
     # Occasionally written "NAME MOTIONED to ..., supported by NAME"
     MOTION_PATTERN_2 = re.compile(
-        rf"\b([A-Z][A-Z'-]+),?\s+(?:MOVED|MOTIONED)\s+to\s+((?:(?!supported|seconded|MOTIONED).){{5,400}}?),?"
+        rf"\b(?:{TITLE}\s+)?([A-Z][A-Z'-]+),?\s+(?:MOVED|MOTIONED)\s+to\s+((?:(?!supported|seconded|MOTIONED).){{5,400}}?),?"
         rf"\s+(?:supported|seconded)\s+by\s+(?:{TITLE}\s+)?([A-Z][A-Z'-]+)",
         re.IGNORECASE | re.DOTALL
     )
 
     # A motion's wording ends where one of these starts a new line
     DESCRIPTION_END = re.compile(
-        rf"\n(?=After\b|No (?:more|further|other|discussion)\b"
-        rf"|[^\w\n]{{0,3}}(?:Some|Much|Little|Very little)\s+(?:more\s+)?discussion\b|ACTION\b|ALL IN FAVOR|THE MOTION\b"
+        rf"\n(?=After\b|No (?:more|further|other|discussion)\b|There was\b|Discussion was\b|An explanation\b"
+        rf"|[^\w\n]{{0,3}}(?:Some|Much|Little|Very little)\s+(?:more\s+)?discussion\b|ACTION\b|ALL IN FAVOR|(?:THE )?MOTION\b"
         rf"|ROLL CALL|AYES?\b|{TIME}\s+{TITLE}|[IVX]+\.\s|\d+\.\s|_{{3,}}"
         rf"|{TITLE}\s+\w+\s+(?:[\u2013-]|and\s+{TITLE}|asked|said|explained))"
-        rf"|(?<=as presented\.)\s|(?<=as corrected\.)\s",
+        rf"|(?<=as presented\.)\s|(?<=as corrected\.)\s"
+        rf"|(?<=\.)\s+(?={TITLE}\s+(?:\w+\s+){{1,2}}(?:interrupted|asked|said|explained)\b)",
         re.IGNORECASE
     )
 
@@ -276,6 +280,11 @@ class MeetingMinutesExtractor:
         if headings != len(matches):
             self.warnings.append(
                 f"Found {len(matches)} motions, but 'supported by' appears {headings} times")
+        starts = [m.start() for m in re.finditer(
+            rf"^{TITLE}\s+[A-Z'-]+,?\s+(?:MOVED|MOTIONED)\b", self.text, re.IGNORECASE | re.MULTILINE)]
+        for start in set(starts) - {match[0] for match in matches}:
+            line = self.text[start:].split("\n", 1)[0]
+            self.warnings.append(f"Left out a motion with no supporter named: {line!r}")
 
         for number, (_, start, mover, seconder, wording) in enumerate(matches, start=1):
             end = matches[number][0] if number < len(matches) else len(self.text)
@@ -301,8 +310,11 @@ class MeetingMinutesExtractor:
                 motion.vote_type = "roll_call"
             motion.outcome = self.extract_outcome(section, motion)
 
-            if motions and motions[-1].outcome == "unknown" and self.is_amendment(motions[-1], motion):
-                motions[-1].outcome = "superseded"
+            if motions and motions[-1].outcome == "unknown":
+                if self.is_amendment(motions[-1], motion):
+                    motions[-1].outcome = "superseded"
+                elif motion.outcome == "passed" and re.match(r'table\b', description, re.IGNORECASE):
+                    motions[-1].outcome = "tabled"
 
             motions.append(motion)
 
@@ -328,20 +340,21 @@ class MeetingMinutesExtractor:
         if total:
             return float(total.group(1).replace(',', ''))
         # Rates such as "$50 a year per parcel" are not the cost of the motion
-        wording = re.sub(r'\$[\d,.]+\s+(?:(?:a|per)\s+year\s+)?per\s+(?:parcel|hour|household|unit)', '', wording)
+        wording = re.sub(r'\$[\d,.]+\s+(?:(?:a|per)\s+year\s+)?per\s+(?:parcel|hour|household|unit|square foot)'
+                         r'|\$[\d,.]+\s+(?:a|per)\s+day', '', wording)
         amounts = {float((a or b).rstrip(',').replace(',', '')) for a, b in re.findall(money, wording)}
         return amounts.pop() if len(amounts) == 1 else None
 
     def extract_outcome(self, section: str, motion: Motion) -> str:
         """Outcome as stated in the minutes, or from the roll call if not stated."""
         stated = re.search(
-            r'^THE MOTION\s+(?:WAS\s+)?(NOT\s+CARRIED|CARRIED|PASSED|FAILED|DEFEATED)',
+            r'^(?:THE )?MOTION\s+(?:WAS\s+)?(NOT\s+CARRIED|CARRIED|PASSED|FAILED|DEFEATED)',
             section, re.IGNORECASE | re.MULTILINE
         )
         if stated:
             word = stated.group(1).upper()
             return "passed" if word in ("CARRIED", "PASSED") else "failed"
-        if re.search(r'\bmotion\s+was\s+withdrawn\b', section, re.IGNORECASE):
+        if re.search(r'\bmotion\s+was\s+withdrawn\b|\bwithdraw\s+his\s+(?:previous\s+)?motion\b', section, re.IGNORECASE):
             return "withdrawn"
         if motion.votes:
             yes = sum(v.vote == "yes" for v in motion.votes)
@@ -358,7 +371,7 @@ class MeetingMinutesExtractor:
         for label, value in (("AYES?", "yes"), ("NAYS?", "no"),
                              ("ABSTAIN(?:ED|ING)?", "abstain"), ("ABSENT", "absent")):
             # A list that ends in a comma or "and" continues on the next line
-            found = re.findall(rf'^{label}:?[ \t]*((?:[^\n]*(?:,|\band)[ \t]*\n(?!NAY|ABS|THE MOTION))*[^\n]*)', text, re.MULTILINE)
+            found = re.findall(rf'^{label}:?[ \t]*((?:[^\n]*(?:,|\band)[ \t]*\n(?!NAY|ABS|(?:THE )?MOTION))*[^\n]*)', text, re.MULTILINE)
             if len(found) > 1:
                 self.warnings.append(f"More than one {value!r} list for a single motion")
             if found:
@@ -429,7 +442,7 @@ class MeetingMinutesExtractor:
         """Extract public comment periods and timed public hearings."""
         marker = re.compile(
             rf"(?:(?P<open>open(?:ed)?)|(?P<close>closed?))\s+(?:(?:for|to)\s+)?(?:the\s+)?"
-            rf"public\s+(?P<kind>comment|hearing)s?:?\s+(?:at\s+)?(?P<time>{TIME})"
+            rf"public\s+(?P<kind>comment|hearing)s?:?\s+(?:at\s+)?(?P<time>{TIME}|\d{{1,2}}:\d{{2}})"
             rf"|public\s+(?P<kind2>comment|hearing)s?\s+(?:(?P<open2>opened)|(?P<close2>closed))"
             rf"\s+(?:at\s+)?(?P<time2>{TIME})",
             re.IGNORECASE

@@ -22,10 +22,15 @@ It reads the PDF minutes the township publishes. It is not affiliated with the t
 
 | | Meetings | Motions | Roll-call votes by member |
 |---|---|---|---|
-| 2025 (January to October) | 10 | 105 | 469 |
+| 2026 (January to December) | 13 | 130 | 461 |
+| 2025 (full year) | 12 | 122 | 518 |
 | 2023 (October only) | 1 | 10 | 49 |
 
-The October 2025 entry comes from draft minutes. These motions and votes match a separate transcription in `backend/tests/fixtures/`. That transcription was made by an AI agent and has not been fully checked by a person.
+2024 hasn't been loaded. The December 2026 entry comes from draft minutes.
+
+How this was checked: the motions and votes up to October 2025 match a separate transcription in `backend/tests/fixtures/`, made by an AI agent and not fully checked by a person. For October 2025 onwards, the named votes were only compared with an automated count of the names in the PDFs.
+
+Six motions have the outcome `unknown`, because the minutes don't say what happened to them. Votes the minutes give only as totals, such as "AYES: 5, NAYS: 2", are not in the vote counts above.
 
 If a motion's wording gives several dollar amounts and no total, no amount is stored.
 

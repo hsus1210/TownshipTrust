@@ -710,8 +710,9 @@ async def upload_ordinance(
             detail="Invalid PDF file. File content does not match PDF format."
         )
 
-    # Save the file with UUID to prevent path traversal
-    pdf_dir = Path(__file__).parent.parent / "data" / "pdfs"
+    # Save the file with UUID to prevent path traversal. Not in data/pdfs: the file
+    # watcher would load an upload as minutes, and could replace the real ones.
+    pdf_dir = Path(__file__).parent.parent / "data" / "ordinances"
     pdf_dir.mkdir(parents=True, exist_ok=True)
 
     # Generate safe filename: UUID + .pdf extension

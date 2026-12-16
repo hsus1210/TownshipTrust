@@ -59,6 +59,7 @@ Create `.env` in the **project root** (not backend/):
 - `frontend/` — React 18 + Vite + TailwindCSS + Recharts
   - Pages: Overview, Financial, Meetings, Ordinances. Engagement, Comparison and Constitutional are hidden (no data)
 - `data/pdfs/` — Source PDF files (meeting minutes, budgets)
+- `data/ordinances/` — Uploaded ordinance PDFs. Kept out of `data/pdfs/` so the file watcher can't load an upload as minutes
 - `data/township_trust.db` — SQLite database (auto-created, gitignored)
 
 ## Gotchas and Non-Obvious Patterns

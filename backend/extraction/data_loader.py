@@ -1,5 +1,6 @@
 """Load extracted PDF data into the database."""
 
+import re
 import hashlib
 import sys
 from pathlib import Path
@@ -196,15 +197,10 @@ def process_pdf(pdf_path: Path) -> dict:
 
 def process_all_pdfs(pdf_dir: Path):
     """Process all meeting minute PDFs in a directory."""
-    # Pattern for meeting minutes: YYMMDD followed by 'm' for minutes
-    # e.g., 250114m.pdf, 250211m.pdf
-    minute_files = sorted(pdf_dir.glob("*m.pdf"))
-
-    # Also check for draft minutes
-    draft_files = sorted(pdf_dir.glob("*draft*.pdf"))
-
-    all_files = list(set(minute_files + draft_files))
-    all_files.sort()
+    # e.g., 250114m.pdf, 260113am.pdf, 260922m-special.pdf, 261208-draft-minutes.pdf
+    all_files = sorted(
+        path for path in pdf_dir.glob("*.pdf")
+        if re.search(r'^\d{6}[a-z]?m\b|draft|minutes', path.name, re.IGNORECASE))
 
     print(f"Found {len(all_files)} meeting minute PDFs")
 
